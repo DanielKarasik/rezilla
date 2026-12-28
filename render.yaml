@@ -13,10 +13,6 @@ services:
         value: "1"
       - key: REZILLA_ACCESS_PATH
         generateValue: true
-      - key: EBAY_APP_ID
-        sync: false
-      - key: EBAY_CERT_ID
-        sync: false
   - type: web
     name: rezilla-api
     runtime: python
@@ -30,7 +26,13 @@ services:
         value: live
       - key: COPILOT_ACTIVE_GATE_ENABLED
         value: "false"
-      - key: COPILOT_EBAY_CLIENT_ID
-        sync: false
-      - key: COPILOT_EBAY_CLIENT_SECRET
-        sync: false
+      - key: COPILOT_API_AUTH_REQUIRED
+        value: "true"
+      - key: COPILOT_API_ACCESS_KEY
+        generateValue: true
+      - key: COPILOT_API_SCANS_PER_MINUTE
+        value: "10"
+      - key: COPILOT_API_SCANS_PER_DAY
+        value: "40"
+      - key: COPILOT_SOLD_COMPS_ENABLED
+        value: "false"

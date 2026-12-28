@@ -1,6 +1,42 @@
 import Foundation
 import UIKit
 import CryptoKit
+import Security
+
+enum RezillaAccessKey {
+    private static let account = "beta-api-access-key"
+    private static var service: String { Bundle.main.bundleIdentifier ?? "Rezilla" }
+
+    static func load() -> String {
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                    kSecAttrService as String: service,
+                                    kSecAttrAccount as String: account,
+                                    kSecReturnData as String: true,
+                                    kSecMatchLimit as String: kSecMatchLimitOne]
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+              let data = item as? Data else { return "" }
+        return String(data: data, encoding: .utf8) ?? ""
+    }
+
+    static func save(_ value: String) {
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                    kSecAttrService as String: service,
+                                    kSecAttrAccount as String: account]
+        if value.isEmpty {
+            SecItemDelete(query as CFDictionary)
+            return
+        }
+        let data = Data(value.utf8)
+        let update = [kSecValueData as String: data]
+        if SecItemUpdate(query as CFDictionary, update as CFDictionary) == errSecItemNotFound {
+            var add = query
+            add[kSecValueData as String] = data
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            SecItemAdd(add as CFDictionary, nil)
+        }
+    }
+}
 
 struct Issue: LocalizedError {
     let message: String
@@ -315,6 +351,8 @@ extension Market {
         let payload:[String:Any]=["image_base64":photo?.base64EncodedString() as Any? ?? NSNull(),"retry_image_base64":retryPhoto?.base64EncodedString() as Any? ?? NSNull(),"search_query":searchQuery as Any? ?? NSNull(),"barcodes":gtin.map{[$0]} ?? [],"ocr":ocr.prefix(20).map(\.json),"visual_labels":labels,"condition":condition.lowercased(),"condition_reserve":Double(conditionReserveCents)/100,"purchase_price":purchaseCents.map{Double($0)/100} as Any? ?? NSNull(),"platform_fee_pct":(Double(fees) ?? 15)/100,"fixed_fee":0.4,"est_shipping":Double(shipping) ?? 8,"target_roi_pct":0,"target_profit_usd":Double(cents(targetProfit) ?? 2000)/100]
         var request=URLRequest(url:url,timeoutInterval:endpoint.scheme == "https" ? 90 : 3.5)
         request.httpMethod="POST";request.setValue("application/json",forHTTPHeaderField:"Content-Type")
+        let accessKey=RezillaAccessKey.load()
+        if !accessKey.isEmpty { request.setValue(accessKey,forHTTPHeaderField:"X-Rezilla-Access-Key") }
         request.httpBody=try JSONSerialization.data(withJSONObject:payload)
         let (data,response)=try await URLSession.shared.data(for:request)
         guard let status=(response as? HTTPURLResponse)?.statusCode,status==200 else { throw Issue("eBay scan failed. Check the connection and try again.") }
@@ -338,7 +376,10 @@ extension Market {
         parts.scheme = parts.scheme == "https" ? "wss" : "ws"
         parts.path = "/api/v2/scan/ws"
         guard let url=parts.url else { throw Issue("Invalid FastAPI address.") }
-        let socket=URLSession.shared.webSocketTask(with:url);socket.resume()
+        var request=URLRequest(url:url)
+        let accessKey=RezillaAccessKey.load()
+        if !accessKey.isEmpty { request.setValue(accessKey,forHTTPHeaderField:"X-Rezilla-Access-Key") }
+        let socket=URLSession.shared.webSocketTask(with:request);socket.resume()
         let scanID=UUID().uuidString.replacingOccurrences(of:"-",with:"").lowercased()
         defer { socket.cancel(with:.normalClosure,reason:nil) }
         let start:[String:Any] = ["v":2,"type":"start","scan_id":scanID,"market":"EBAY_US","currency":"USD","gtin":gtin as Any? ?? NSNull(),"ocr":query.isEmpty ? [] : [["text":query,"confidence":0.9]],"condition":condition.lowercased().replacingOccurrences(of:" ",with:"_"),"purchase_cents":purchaseCents as Any? ?? NSNull(),"reserve_cents":0,"allow_cloud_vision":true,"capture_ms":0]

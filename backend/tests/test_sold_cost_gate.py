@@ -250,3 +250,35 @@ async def test_cached_unrelated_sale_is_filtered_before_it_can_be_priced():
     assert result['sold_listings'] == []
     assert result['pricing_basis'] == 'active_asking'
     assert result['valuation_source'] == 'active_fallback'
+
+
+def test_fastapi_beta_key_protects_api_routes_but_not_health():
+    from app import main
+    app = main.app
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(main.cfg, 'api_auth_required', True)
+        patch.setattr(main.cfg, 'api_access_key', 'beta-test-key')
+        with TestClient(app) as client:
+            health = client.get('/health')
+            denied = client.get('/api/v1/buy-pile')
+            allowed = client.get('/api/v1/buy-pile', headers={'X-Rezilla-Access-Key': 'beta-test-key'})
+    assert health.status_code == 200
+    assert denied.status_code == 401
+    assert allowed.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_beta_scan_budget_is_atomic_and_fails_closed_at_limit():
+    from app import main
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(main.cfg, 'api_auth_required', True)
+        patch.setattr(main.cfg, 'api_access_key', 'beta-test-key')
+        patch.setattr(main.cfg, 'api_scans_per_minute', 1)
+        patch.setattr(main.cfg, 'api_scans_per_day', 1)
+        main._minute_scans.clear()
+        main._daily_scans = 0
+        main._usage_day = datetime.now(timezone.utc).date()
+        first = await main._check_api_access('beta-test-key', count_scan=True)
+        second = await main._check_api_access('beta-test-key', count_scan=True)
+    assert first is None
+    assert second == (429, 'Beta scan limit reached. Try again later.')

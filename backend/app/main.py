@@ -1,6 +1,9 @@
-import asyncio, base64, hashlib, io, logging, time, re
+import asyncio, base64, hashlib, io, logging, time, re, secrets
 from contextlib import asynccontextmanager
+from collections import deque
+from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
 import httpx
 from app.config import get_settings
@@ -31,7 +34,7 @@ ebay_search=EbayBrowse(http,cfg.ebay_client_id,cfg.ebay_client_secret) if cfg.eb
 tts=HTTPStreamTTS(http,cfg.tts_base_url,cfg.tts_api_key) if cfg.tts_provider=='http' else MockTTS()
 pile=BuyPile(cfg.sqlite_path)
 sold_provider=(CachedSoldComps(SoldCompsHTTP(sold_http,cfg.sold_comps_url,cfg.sold_comps_api_key),cache)
-               if cfg.sold_comps_api_key else None)
+               if cfg.sold_comps_enabled and cfg.sold_comps_api_key else None)
 
 @asynccontextmanager
 async def lifespan(app):
@@ -46,9 +49,45 @@ app.include_router(create_scan_router(fast_ebay,NoOpVisionFallback(),sold_provid
                                       active_gate_enabled=cfg.active_gate_enabled,
                                       active_to_sold_factor=cfg.active_to_sold_factor))
 
-@app.get('/health')
-async def health():
-    return {'ok':True}
+_usage_lock=asyncio.Lock()
+_minute_scans=deque()
+_daily_scans=0
+_usage_day=datetime.now(timezone.utc).date()
+_SCAN_PATHS={'/api/v1/scan','/api/v1/scan/legacy','/api/v1/scan/legacy/multipart'}
+
+async def _check_api_access(presented: str | None, *, count_scan: bool):
+    global _daily_scans, _usage_day
+    if cfg.api_auth_required:
+        if not cfg.api_access_key:
+            return 503, 'API access key is not configured.'
+        if not presented or not secrets.compare_digest(presented, cfg.api_access_key):
+            return 401, 'This beta API requires an access key.'
+    if not count_scan:
+        return None
+    now=time.monotonic()
+    today=datetime.now(timezone.utc).date()
+    async with _usage_lock:
+        if today != _usage_day:
+            _usage_day=today
+            _daily_scans=0
+            _minute_scans.clear()
+        while _minute_scans and now-_minute_scans[0] >= 60:
+            _minute_scans.popleft()
+        if len(_minute_scans) >= cfg.api_scans_per_minute or _daily_scans >= cfg.api_scans_per_day:
+            return 429, 'Beta scan limit reached. Try again later.'
+        _minute_scans.append(now)
+        _daily_scans+=1
+    return None
+
+@app.middleware('http')
+async def protect_api(request: Request, call_next):
+    path=request.url.path
+    if path.startswith('/api/'):
+        error=await _check_api_access(request.headers.get('x-rezilla-access-key'),
+                                      count_scan=request.method == 'POST' and path in _SCAN_PATHS)
+        if error:
+            return JSONResponse(status_code=error[0],content={'detail':error[1]})
+    return await call_next(request)
 
 def parse_image(data:str|None)->bytes|None:
     if not data:return None
@@ -91,6 +130,9 @@ async def scan_multipart(request:Request):
 
 @app.websocket('/api/v1/scan/ws')
 async def scan_ws(ws:WebSocket):
+    error=await _check_api_access(ws.headers.get('x-rezilla-access-key'),count_scan=True)
+    if error:
+        await ws.close(code=4401 if error[0] == 401 else 4429,reason=error[1]);return
     await ws.accept()
     try:
         body=ScanRequest.model_validate(await ws.receive_json())
@@ -103,6 +145,9 @@ async def scan_ws(ws:WebSocket):
 @app.websocket('/api/v2/scan/ws')
 async def scan_ws_v2(ws:WebSocket):
     """Small event-driven scan endpoint. v1 remains available for existing clients."""
+    error=await _check_api_access(ws.headers.get('x-rezilla-access-key'),count_scan=True)
+    if error:
+        await ws.close(code=4401 if error[0] == 401 else 4429,reason=error[1]);return
     await ws.accept();start=time.perf_counter();seq=0;scan_id='';stage='start'
     async def emit(kind, **fields):
         nonlocal seq

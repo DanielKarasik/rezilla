@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     target_roi_pct: float = 0.50
     active_gate_enabled: bool = False
     active_to_sold_factor: float = Field(default=0.80, gt=0, le=1)
+    api_auth_required: bool = False
+    api_access_key: str = ''
+    api_scans_per_minute: int = Field(default=10, ge=1, le=120)
+    api_scans_per_day: int = Field(default=40, ge=1, le=10000)
+    sold_comps_enabled: bool = False
 
 
 @lru_cache

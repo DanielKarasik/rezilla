@@ -248,6 +248,7 @@ struct Scanner: View {
     @AppStorage("voiceCapture") private var voiceCapture = false
     private let glasses = Glasses.shared
     @AppStorage("serverURL") private var serverURL = ""
+    @State private var apiAccessKey = RezillaAccessKey.load()
     @State private var settings = false
     @State private var busy = false
     @State private var notice = ""
@@ -849,6 +850,14 @@ struct Scanner: View {
                 Section("Rezilla server") {
                     SecureField("Server URL", text: $serverURL)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    SecureField("Beta access key", text: $apiAccessKey)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    Button("Save beta access key") {
+                        RezillaAccessKey.save(apiAccessKey.trimmingCharacters(in: .whitespacesAndNewlines))
+                        notice = apiAccessKey.isEmpty ? "Beta access key cleared." : "Beta access key saved securely."
+                    }
+                    Text("Enter the separate Rezilla beta access key from the app operator. Never enter eBay or SoldComps credentials here.")
+                        .font(.footnote)
                     #if DEBUG
                     #if targetEnvironment(simulator)
                     if serverURL.hasPrefix("http://127.0.0.1:8787") {
