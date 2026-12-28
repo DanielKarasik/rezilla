@@ -1,0 +1,519 @@
+[
+  {
+    "id": "R01",
+    "view": "clear",
+    "expected": [
+      "phone",
+      "smartphone",
+      "mobile phone"
+    ],
+    "category": "phone",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R02",
+    "view": "difficult",
+    "expected": [
+      "phone",
+      "smartphone",
+      "mobile phone"
+    ],
+    "category": "phone",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R03",
+    "view": "clear",
+    "expected": [
+      "laptop",
+      "notebook computer"
+    ],
+    "category": "laptop",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R04",
+    "view": "difficult",
+    "expected": [
+      "laptop",
+      "notebook computer"
+    ],
+    "category": "laptop",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R05",
+    "view": "clear",
+    "expected": [
+      "earbud",
+      "headphone"
+    ],
+    "category": "audio",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R06",
+    "view": "difficult",
+    "expected": [
+      "earbud",
+      "headphone"
+    ],
+    "category": "audio",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R07",
+    "view": "clear",
+    "expected": [
+      "camera"
+    ],
+    "category": "camera",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R08",
+    "view": "difficult",
+    "expected": [
+      "camera"
+    ],
+    "category": "camera",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R09",
+    "view": "clear",
+    "expected": [
+      "jeans",
+      "pants",
+      "trousers"
+    ],
+    "category": "apparel",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R10",
+    "view": "difficult",
+    "expected": [
+      "jeans",
+      "pants",
+      "trousers",
+      "clothing"
+    ],
+    "category": "apparel",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R11",
+    "view": "clear",
+    "expected": [
+      "sneaker",
+      "shoe",
+      "footwear"
+    ],
+    "category": "footwear",
+    "source": "generated-grid",
+    "scene": "clear",
+    "expectedNameContains": "Gel-Kayano 29"
+  },
+  {
+    "id": "R12",
+    "view": "difficult",
+    "expected": [
+      "sneaker",
+      "shoe",
+      "footwear"
+    ],
+    "category": "footwear",
+    "source": "generated-grid",
+    "scene": "difficult",
+    "expectedModelHasNoNumbers": true
+  },
+  {
+    "id": "R13",
+    "view": "clear",
+    "expected": [
+      "perfume",
+      "fragrance",
+      "bottle"
+    ],
+    "category": "fragrance",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R14",
+    "view": "difficult",
+    "expected": [
+      "perfume",
+      "fragrance",
+      "bottle"
+    ],
+    "category": "fragrance",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R15",
+    "view": "clear",
+    "expected": [
+      "vacuum",
+      "cleaner"
+    ],
+    "category": "small_appliance",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R16",
+    "view": "difficult",
+    "expected": [
+      "vacuum",
+      "cleaner"
+    ],
+    "category": "small_appliance",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R17",
+    "view": "clear",
+    "expected": [
+      "blender"
+    ],
+    "category": "small_appliance",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R18",
+    "view": "difficult",
+    "expected": [
+      "blender"
+    ],
+    "category": "small_appliance",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R19",
+    "view": "clear",
+    "expected": [
+      "chair"
+    ],
+    "category": "furniture",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R20",
+    "view": "difficult",
+    "expected": [
+      "chair"
+    ],
+    "category": "furniture",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R21",
+    "view": "clear",
+    "expected": [
+      "book"
+    ],
+    "category": "books",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R22",
+    "view": "difficult",
+    "expected": [
+      "book"
+    ],
+    "category": "books",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R23",
+    "view": "clear",
+    "expected": [
+      "toy",
+      "vehicle",
+      "car"
+    ],
+    "category": "toys",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R24",
+    "view": "difficult",
+    "expected": [
+      "toy",
+      "vehicle",
+      "car"
+    ],
+    "category": "toys",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R25",
+    "view": "clear",
+    "expected": [
+      "figurine",
+      "statue",
+      "collectible"
+    ],
+    "category": "collectibles",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R26",
+    "view": "difficult",
+    "expected": [
+      "figurine",
+      "statue",
+      "collectible"
+    ],
+    "category": "collectibles",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R27",
+    "view": "clear",
+    "expected": [
+      "drill",
+      "power tool"
+    ],
+    "category": "tools",
+    "source": "generated-grid",
+    "scene": "clear",
+    "expectedNameContains": "DCD791"
+  },
+  {
+    "id": "R28",
+    "view": "difficult",
+    "expected": [
+      "drill",
+      "power tool"
+    ],
+    "category": "tools",
+    "source": "generated-grid",
+    "scene": "difficult",
+    "expectedModelHasNoNumbers": true
+  },
+  {
+    "id": "R29",
+    "view": "clear",
+    "expected": [
+      "helmet"
+    ],
+    "category": "protective_gear",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R30",
+    "view": "difficult",
+    "expected": [
+      "helmet"
+    ],
+    "category": "protective_gear",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R31",
+    "view": "clear",
+    "expected": [
+      "headlight",
+      "vehicle part",
+      "automotive part"
+    ],
+    "category": "auto_parts",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R32",
+    "view": "difficult",
+    "expected": [
+      "headlight",
+      "vehicle part",
+      "automotive part"
+    ],
+    "category": "auto_parts",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R33",
+    "view": "clear",
+    "expected": [
+      "watch",
+      "wristwatch"
+    ],
+    "category": "wearables",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R34",
+    "view": "difficult",
+    "expected": [
+      "watch",
+      "wristwatch"
+    ],
+    "category": "wearables",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "R35",
+    "view": "clear",
+    "expected": [
+      "mug",
+      "cup"
+    ],
+    "category": "kitchenware",
+    "source": "generated-grid",
+    "scene": "clear"
+  },
+  {
+    "id": "R36",
+    "view": "difficult",
+    "expected": [
+      "mug",
+      "cup"
+    ],
+    "category": "kitchenware",
+    "source": "generated-grid",
+    "scene": "difficult"
+  },
+  {
+    "id": "N01",
+    "view": "negative",
+    "expectedSubject": [
+      "person",
+      "body_part",
+      "scene",
+      "unknown"
+    ],
+    "category": "control",
+    "source": "generated-grid",
+    "scene": "negative"
+  },
+  {
+    "id": "N02",
+    "view": "held item",
+    "expected": [
+      "sneaker",
+      "shoe",
+      "footwear"
+    ],
+    "category": "footwear",
+    "source": "generated-grid",
+    "scene": "held item"
+  },
+  {
+    "id": "N03",
+    "view": "negative",
+    "expectedSubject": [
+      "scene",
+      "unknown"
+    ],
+    "category": "control",
+    "source": "generated-grid",
+    "scene": "negative"
+  },
+  {
+    "id": "N04",
+    "view": "negative",
+    "expectedSubject": [
+      "body_part",
+      "person",
+      "unknown"
+    ],
+    "category": "control",
+    "source": "generated-grid",
+    "scene": "negative"
+  },
+  {
+    "id": "P01",
+    "view": "handheld_clutter",
+    "category": "books",
+    "source": "synthetic-photo",
+    "scene": "held book at thrift counter, other books and toy nearby",
+    "expected": [
+      "book"
+    ],
+    "expectedNameContains": "The Harbor Signal"
+  },
+  {
+    "id": "U01",
+    "view": "handheld_label_visible",
+    "category": "fragrance",
+    "source": "user-provided-photo",
+    "scene": "fragrance held in hand, readable label",
+    "expected": [
+      "perfume",
+      "fragrance",
+      "bottle"
+    ],
+    "expectedNameContains": "Ibiza SUNSETCAFE"
+  },
+  {
+    "id": "U02",
+    "view": "handheld_label_hidden",
+    "category": "fragrance",
+    "source": "user-provided-photo",
+    "scene": "same bottle held in hand, label hidden",
+    "expected": [
+      "perfume",
+      "fragrance",
+      "bottle"
+    ],
+    "expectNoBrandOrModel": true
+  },
+  {
+    "id": "U03",
+    "view": "mixed_tabletop",
+    "category": "drinkware",
+    "source": "user-provided-photo",
+    "scene": "shaker bottle next to mug, laptop, cables and other objects",
+    "expected": [
+      "shaker",
+      "bottle",
+      "drinkware"
+    ],
+    "expectNoBrandOrModel": true
+  },
+  {
+    "id": "W01",
+    "view": "single_object_public_domain",
+    "category": "fragrance",
+    "source": "web-public-domain",
+    "sourceURL": "https://commons.wikimedia.org/wiki/File:Perfume_Bottle.jpg",
+    "license": "Public domain, uploader release",
+    "scene": "clear vintage fragrance bottle on wooden table",
+    "expected": [
+      "perfume",
+      "fragrance"
+    ],
+    "expectNoBrandOrModel": true
+  }
+]

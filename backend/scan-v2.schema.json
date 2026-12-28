@@ -1,0 +1,859 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rezilla scan v2 WebSocket frame",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/client"
+    },
+    {
+      "$ref": "#/$defs/server"
+    }
+  ],
+  "$defs": {
+    "start": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "type": {
+          "const": "start"
+        },
+        "market": {
+          "const": "EBAY_US"
+        },
+        "currency": {
+          "const": "USD"
+        },
+        "gtin": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[0-9]{8}|[0-9]{12,14})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ocr": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "text",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "condition": {
+          "enum": [
+            "new",
+            "open_box",
+            "used",
+            "refurbished",
+            "unknown"
+          ]
+        },
+        "purchase_cents": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reserve_cents": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "allow_cloud_vision": {
+          "type": "boolean"
+        },
+        "capture_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "v",
+        "scan_id",
+        "type",
+        "market",
+        "currency",
+        "gtin",
+        "ocr",
+        "condition",
+        "purchase_cents",
+        "reserve_cents",
+        "allow_cloud_vision",
+        "capture_ms"
+      ],
+      "additionalProperties": false
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "type": {
+          "const": "image"
+        },
+        "jpeg_base64": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 327680,
+          "pattern": "^/9j/[A-Za-z0-9+/]*={0,2}$",
+          "contentEncoding": "base64"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "v",
+        "scan_id",
+        "type",
+        "jpeg_base64",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "cancel": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "type": {
+          "const": "cancel"
+        }
+      },
+      "required": [
+        "v",
+        "scan_id",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "confirm": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "type": {
+          "const": "confirm"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "condition": {
+          "enum": [
+            "new",
+            "open_box",
+            "used",
+            "refurbished",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "scan_id",
+        "type",
+        "index",
+        "condition"
+      ],
+      "additionalProperties": false
+    },
+    "client": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/start"
+        },
+        {
+          "$ref": "#/$defs/image"
+        },
+        {
+          "$ref": "#/$defs/cancel"
+        },
+        {
+          "$ref": "#/$defs/confirm"
+        }
+      ]
+    },
+    "hints": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "type": {
+          "const": "hints"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "gtin": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[0-9]{8}|[0-9]{12,14})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ocr": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "text",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "route": {
+          "enum": [
+            "gtin",
+            "keywords",
+            "image"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "scan_id",
+        "type",
+        "seq",
+        "elapsed_ms",
+        "gtin",
+        "ocr",
+        "route"
+      ],
+      "additionalProperties": false
+    },
+    "need_image": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "type": {
+          "const": "need_image"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "reason": {
+          "enum": [
+            "no_identifier",
+            "no_match",
+            "conflict"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "scan_id",
+        "type",
+        "seq",
+        "elapsed_ms",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "matches": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "type": {
+          "const": "matches"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "via": {
+          "enum": [
+            "gtin",
+            "keywords",
+            "image",
+            "vision",
+            "cache"
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "brand": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "model": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "variant": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "category": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "support": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              }
+            },
+            "required": [
+              "name",
+              "brand",
+              "model",
+              "variant",
+              "category",
+              "score",
+              "support"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 3
+        },
+        "decision": {
+          "enum": [
+            "accept",
+            "refine",
+            "confirm",
+            "retake"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "listings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/listing"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "v",
+        "scan_id",
+        "type",
+        "seq",
+        "elapsed_ms",
+        "via",
+        "candidates",
+        "decision",
+        "reason",
+        "listings"
+      ],
+      "additionalProperties": false
+    },
+    "valuation": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "type": {
+          "const": "valuation"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "item": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "brand": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "variant": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "category": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "support": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50
+            }
+          },
+          "required": [
+            "name",
+            "brand",
+            "model",
+            "variant",
+            "category",
+            "score",
+            "support"
+          ],
+          "additionalProperties": false
+        },
+        "condition": {
+          "enum": [
+            "new",
+            "open_box",
+            "used",
+            "refurbished",
+            "unknown"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "sold",
+            "active",
+            "none"
+          ]
+        },
+        "sample_size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "range_cents": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "low": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "median": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "high": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "low",
+                "median",
+                "high"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "net_cents": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -2000000000,
+              "maximum": 2000000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_buy_cents": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "enum": [
+            "PENDING",
+            "STRONG_BUY",
+            "MARGINAL",
+            "PASS",
+            "UNAVAILABLE"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        }
+      },
+      "required": [
+        "v",
+        "scan_id",
+        "type",
+        "seq",
+        "elapsed_ms",
+        "item",
+        "condition",
+        "basis",
+        "sample_size",
+        "range_cents",
+        "net_cents",
+        "max_buy_cents",
+        "verdict",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "done": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "type": {
+          "const": "done"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "retake",
+            "cancelled"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "scan_id",
+        "type",
+        "seq",
+        "elapsed_ms",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 2
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "type": {
+          "const": "error"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "code": {
+          "enum": [
+            "invalid_input",
+            "timeout",
+            "provider_unavailable",
+            "rate_limited",
+            "invalid_state"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "v",
+        "scan_id",
+        "type",
+        "seq",
+        "elapsed_ms",
+        "code",
+        "retryable"
+      ],
+      "additionalProperties": false
+    },
+    "server": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/hints"
+        },
+        {
+          "$ref": "#/$defs/need_image"
+        },
+        {
+          "$ref": "#/$defs/matches"
+        },
+        {
+          "$ref": "#/$defs/valuation"
+        },
+        {
+          "$ref": "#/$defs/done"
+        },
+        {
+          "$ref": "#/$defs/error"
+        }
+      ]
+    },
+    "listing": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "condition": {
+          "type": "string"
+        },
+        "price_cents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "image": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "condition",
+        "price_cents",
+        "url",
+        "image"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

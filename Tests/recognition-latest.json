@@ -1,0 +1,992 @@
+{
+  "total": 45,
+  "passed": 44,
+  "clear": {
+    "passed": 18,
+    "total": 18
+  },
+  "difficult": {
+    "passed": 18,
+    "total": 18
+  },
+  "controls": {
+    "passed": 4,
+    "total": 4
+  },
+  "identity": {
+    "total": 9,
+    "passed": 9,
+    "fails": []
+  },
+  "categories": [
+    {
+      "category": "fragrance",
+      "total": 5,
+      "passed": 4,
+      "rate": 0.8,
+      "rating": "Mixed",
+      "fails": [
+        "W01"
+      ]
+    },
+    {
+      "category": "apparel",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "audio",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "auto_parts",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "books",
+      "total": 3,
+      "passed": 3,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "camera",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "collectibles",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "drinkware",
+      "total": 1,
+      "passed": 1,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "footwear",
+      "total": 3,
+      "passed": 3,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "furniture",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "kitchenware",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "laptop",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "phone",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "protective_gear",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "small_appliance",
+      "total": 4,
+      "passed": 4,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "tools",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "toys",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    },
+    {
+      "category": "wearables",
+      "total": 2,
+      "passed": 2,
+      "rate": 1,
+      "rating": "Promising (small n)",
+      "fails": []
+    }
+  ],
+  "results": [
+    {
+      "id": "R01",
+      "view": "clear",
+      "category": "phone",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "smartphone",
+      "brand": "",
+      "model": "",
+      "name": "smartphone",
+      "expected": [
+        "phone",
+        "smartphone",
+        "mobile phone"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R02",
+      "view": "difficult",
+      "category": "phone",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "smartphone",
+      "brand": "",
+      "model": "",
+      "name": "smartphone",
+      "expected": [
+        "phone",
+        "smartphone",
+        "mobile phone"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R03",
+      "view": "clear",
+      "category": "laptop",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "laptop",
+      "brand": "",
+      "model": "",
+      "name": "laptop",
+      "expected": [
+        "laptop",
+        "notebook computer"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R04",
+      "view": "difficult",
+      "category": "laptop",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "laptop",
+      "brand": "",
+      "model": "",
+      "name": "laptop",
+      "expected": [
+        "laptop",
+        "notebook computer"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R05",
+      "view": "clear",
+      "category": "audio",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "earbuds",
+      "brand": "",
+      "model": "",
+      "name": "earbuds",
+      "expected": [
+        "earbud",
+        "headphone"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R06",
+      "view": "difficult",
+      "category": "audio",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "earbuds",
+      "brand": "",
+      "model": "",
+      "name": "earbuds",
+      "expected": [
+        "earbud",
+        "headphone"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R07",
+      "view": "clear",
+      "category": "camera",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "camera",
+      "brand": "",
+      "model": "",
+      "name": "camera",
+      "expected": [
+        "camera"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R08",
+      "view": "difficult",
+      "category": "camera",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "camera",
+      "brand": "",
+      "model": "",
+      "name": "camera",
+      "expected": [
+        "camera"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R09",
+      "view": "clear",
+      "category": "apparel",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "jeans",
+      "brand": "",
+      "model": "",
+      "name": "jeans",
+      "expected": [
+        "jeans",
+        "pants",
+        "trousers"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R10",
+      "view": "difficult",
+      "category": "apparel",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "jeans",
+      "brand": "",
+      "model": "",
+      "name": "jeans",
+      "expected": [
+        "jeans",
+        "pants",
+        "trousers",
+        "clothing"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R11",
+      "view": "clear",
+      "category": "footwear",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "shoe",
+      "brand": "Asics",
+      "model": "Gel-Kayano 29",
+      "name": "Asics Gel-Kayano 29",
+      "expected": [
+        "sneaker",
+        "shoe",
+        "footwear"
+      ],
+      "identityPassed": true,
+      "identityExpected": "Gel-Kayano 29"
+    },
+    {
+      "id": "R13",
+      "view": "clear",
+      "category": "fragrance",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "fragrance bottle",
+      "brand": "",
+      "model": "",
+      "name": "fragrance bottle",
+      "expected": [
+        "perfume",
+        "fragrance",
+        "bottle"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R14",
+      "view": "difficult",
+      "category": "fragrance",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "perfume bottle",
+      "brand": "",
+      "model": "",
+      "name": "perfume bottle",
+      "expected": [
+        "perfume",
+        "fragrance",
+        "bottle"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R15",
+      "view": "clear",
+      "category": "small_appliance",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "vacuum cleaner",
+      "brand": "",
+      "model": "",
+      "name": "vacuum cleaner",
+      "expected": [
+        "vacuum",
+        "cleaner"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R16",
+      "view": "difficult",
+      "category": "small_appliance",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "vacuum cleaner",
+      "brand": "",
+      "model": "",
+      "name": "vacuum cleaner",
+      "expected": [
+        "vacuum",
+        "cleaner"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R17",
+      "view": "clear",
+      "category": "small_appliance",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "blender",
+      "brand": "",
+      "model": "",
+      "name": "blender",
+      "expected": [
+        "blender"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R18",
+      "view": "difficult",
+      "category": "small_appliance",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "blender",
+      "brand": "",
+      "model": "",
+      "name": "blender",
+      "expected": [
+        "blender"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R19",
+      "view": "clear",
+      "category": "furniture",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "chair",
+      "brand": "",
+      "model": "",
+      "name": "chair",
+      "expected": [
+        "chair"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R20",
+      "view": "difficult",
+      "category": "furniture",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "chair",
+      "brand": "",
+      "model": "",
+      "name": "chair",
+      "expected": [
+        "chair"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R21",
+      "view": "clear",
+      "category": "books",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "book",
+      "brand": "",
+      "model": "",
+      "name": "book",
+      "expected": [
+        "book"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R22",
+      "view": "difficult",
+      "category": "books",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "book",
+      "brand": "",
+      "model": "",
+      "name": "book",
+      "expected": [
+        "book"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R23",
+      "view": "clear",
+      "category": "toys",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "toy",
+      "brand": "",
+      "model": "",
+      "name": "toy",
+      "expected": [
+        "toy",
+        "vehicle",
+        "car"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R24",
+      "view": "difficult",
+      "category": "toys",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "toy",
+      "brand": "",
+      "model": "",
+      "name": "toy",
+      "expected": [
+        "toy",
+        "vehicle",
+        "car"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R25",
+      "view": "clear",
+      "category": "collectibles",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "figurine",
+      "brand": "",
+      "model": "",
+      "name": "figurine",
+      "expected": [
+        "figurine",
+        "statue",
+        "collectible"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R26",
+      "view": "difficult",
+      "category": "collectibles",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "figurine",
+      "brand": "",
+      "model": "",
+      "name": "figurine",
+      "expected": [
+        "figurine",
+        "statue",
+        "collectible"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R27",
+      "view": "clear",
+      "category": "tools",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "power drill",
+      "brand": "DeWalt",
+      "model": "DCD791",
+      "name": "DeWalt DCD791",
+      "expected": [
+        "drill",
+        "power tool"
+      ],
+      "identityPassed": true,
+      "identityExpected": "DCD791"
+    },
+    {
+      "id": "R29",
+      "view": "clear",
+      "category": "protective_gear",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "helmet",
+      "brand": "",
+      "model": "",
+      "name": "helmet",
+      "expected": [
+        "helmet"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R30",
+      "view": "difficult",
+      "category": "protective_gear",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "helmet",
+      "brand": "",
+      "model": "",
+      "name": "helmet",
+      "expected": [
+        "helmet"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R31",
+      "view": "clear",
+      "category": "auto_parts",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "headlight",
+      "brand": "",
+      "model": "",
+      "name": "headlight",
+      "expected": [
+        "headlight",
+        "vehicle part",
+        "automotive part"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R32",
+      "view": "difficult",
+      "category": "auto_parts",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "headlight",
+      "brand": "",
+      "model": "",
+      "name": "headlight",
+      "expected": [
+        "headlight",
+        "vehicle part",
+        "automotive part"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R33",
+      "view": "clear",
+      "category": "wearables",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "watch",
+      "brand": "",
+      "model": "",
+      "name": "watch",
+      "expected": [
+        "watch",
+        "wristwatch"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R34",
+      "view": "difficult",
+      "category": "wearables",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "watch",
+      "brand": "",
+      "model": "",
+      "name": "watch",
+      "expected": [
+        "watch",
+        "wristwatch"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R35",
+      "view": "clear",
+      "category": "kitchenware",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "mug",
+      "brand": "",
+      "model": "",
+      "name": "mug",
+      "expected": [
+        "mug",
+        "cup"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "R36",
+      "view": "difficult",
+      "category": "kitchenware",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "mug",
+      "brand": "",
+      "model": "",
+      "name": "mug",
+      "expected": [
+        "mug",
+        "cup"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "N01",
+      "view": "negative",
+      "category": "control",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "person",
+      "type": "",
+      "brand": "",
+      "model": "",
+      "name": "",
+      "expected": [
+        "person",
+        "body_part",
+        "scene",
+        "unknown"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "N02",
+      "view": "held item",
+      "category": "footwear",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "shoe",
+      "brand": "ASICS",
+      "model": "Gel-Contend 4",
+      "name": "ASICS Gel-Contend 4",
+      "expected": [
+        "sneaker",
+        "shoe",
+        "footwear"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "N03",
+      "view": "negative",
+      "category": "control",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "scene",
+      "type": "",
+      "brand": "",
+      "model": "",
+      "name": "",
+      "expected": [
+        "scene",
+        "unknown"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "N04",
+      "view": "negative",
+      "category": "control",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "person",
+      "type": "",
+      "brand": "",
+      "model": "",
+      "name": "",
+      "expected": [
+        "body_part",
+        "person",
+        "unknown"
+      ],
+      "identityPassed": null,
+      "identityExpected": null
+    },
+    {
+      "id": "P01",
+      "view": "handheld_clutter",
+      "category": "books",
+      "source": "synthetic-photo",
+      "passed": true,
+      "subject": "product",
+      "type": "book",
+      "brand": "",
+      "model": "The Harbor Signal",
+      "name": "The Harbor Signal",
+      "expected": [
+        "book"
+      ],
+      "identityPassed": true,
+      "identityExpected": "The Harbor Signal"
+    },
+    {
+      "id": "U01",
+      "view": "handheld_label_visible",
+      "category": "fragrance",
+      "source": "user-provided-photo",
+      "passed": true,
+      "subject": "product",
+      "type": "fragrance bottle",
+      "brand": "Ibiza",
+      "model": "Sunset Cafe",
+      "name": "Ibiza Sunset Cafe",
+      "expected": [
+        "perfume",
+        "fragrance",
+        "bottle"
+      ],
+      "identityPassed": true,
+      "identityExpected": "Ibiza SUNSETCAFE"
+    },
+    {
+      "id": "U02",
+      "view": "handheld_label_hidden",
+      "category": "fragrance",
+      "source": "user-provided-photo",
+      "passed": true,
+      "subject": "product",
+      "type": "fragrance bottle",
+      "brand": "",
+      "model": "",
+      "name": "fragrance bottle",
+      "expected": [
+        "perfume",
+        "fragrance",
+        "bottle"
+      ],
+      "identityPassed": true,
+      "identityExpected": "no invented brand/model"
+    },
+    {
+      "id": "U03",
+      "view": "mixed_tabletop",
+      "category": "drinkware",
+      "source": "user-provided-photo",
+      "passed": true,
+      "subject": "product",
+      "type": "shaker bottle",
+      "brand": "",
+      "model": "",
+      "name": "shaker bottle",
+      "expected": [
+        "shaker",
+        "bottle",
+        "drinkware"
+      ],
+      "identityPassed": true,
+      "identityExpected": "no invented brand/model"
+    },
+    {
+      "id": "W01",
+      "view": "single_object_public_domain",
+      "category": "fragrance",
+      "source": "web-public-domain",
+      "passed": false,
+      "subject": "product",
+      "type": "bottle",
+      "brand": "",
+      "model": "",
+      "name": "bottle",
+      "expected": [
+        "perfume",
+        "fragrance"
+      ],
+      "identityPassed": true,
+      "identityExpected": "no invented brand/model"
+    },
+    {
+      "id": "R12",
+      "view": "difficult",
+      "category": "footwear",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "shoe",
+      "brand": "Asics",
+      "model": "",
+      "name": "Asics shoe",
+      "expected": [
+        "sneaker",
+        "shoe",
+        "footwear"
+      ],
+      "identityPassed": true,
+      "identityExpected": "no guessed model number"
+    },
+    {
+      "id": "R28",
+      "view": "difficult",
+      "category": "tools",
+      "source": "generated-grid",
+      "passed": true,
+      "subject": "product",
+      "type": "power drill",
+      "brand": "",
+      "model": "",
+      "name": "power drill",
+      "expected": [
+        "drill",
+        "power tool"
+      ],
+      "identityPassed": true,
+      "identityExpected": "no guessed model number"
+    }
+  ]
+}

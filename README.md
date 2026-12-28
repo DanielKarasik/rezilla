@@ -1,0 +1,85 @@
+# Rezilla for iPhone
+
+Look at one item, enter its price and tap **Scan with Ray-Ban Meta**. Keep it centered while the camera starts. Rezilla sends a resized item photo and local OCR hints to its FastAPI scan route. When the label needs a closer read, it can also send one small label crop. The route searches eBay and only prices a directly supported identity. The app does not speak the verdict.
+
+## First run
+
+1. Install full Xcode (26.4 or newer with a Swift toolchain compatible with Meta DAT 1.2.0). Open **Rezilla.xcodeproj** and let Swift Package Manager resolve [Meta's SDK](https://github.com/meta/meta-wearables-dat-ios). Select your Apple development team and a unique bundle identifier under Signing & Capabilities. Use an iPhone running iOS 17.2 or later. The signing profile must support the included networking entitlements. If signing fails, check Hotspot Configuration, Access Wi-Fi Information and Wi-Fi Aware against [Meta's sample](https://github.com/meta/meta-wearables-dat-ios/tree/main/samples/CameraAccess).
+2. Run and choose **Try a sample deal**. With the default costs the four fictional headphones have a $115 median, $103.50 estimated sale, $15.53 fee, $8 other costs and $45 purchase. Estimated profit is $34.97. Change the purchase to $60 to see Pass. Tap **New** before scanning another item.
+3. For native live search, enter the private Rezilla HTTPS link under **Settings → Rezilla server**. The server needs eBay production keys with Browse access. The iPhone must trust the HTTPS certificate. Use a publicly trusted certificate for distribution. The app reuses the browser backend for photo recognition and marketplace search. eBay image search runs first; local vision is used only when the visual matches are ambiguous.
+4. Test a specific model using **Search**, then try **Use photo**. These work independently of glasses registration. Avoid photos containing bystanders or personal details. The app keeps the scan in memory and sends the image to eBay. Clearing the app's results does not delete data held by eBay.
+5. Pair glasses in Meta AI, enable its Developer Mode for the glasses and tap **Connect glasses** in Rezilla. Approve registration, Bluetooth, camera, local network and Wi-Fi prompts as needed. Scan in the foreground with Wi-Fi and Bluetooth on and internet access available. If the first authorization interrupts capture, return and scan again. This development build uses MetaAppID 0. For distribution, configure your own Meta app ID, client token and Apple team.
+
+### Simulate glasses without hardware
+
+Build the Debug app in Xcode Simulator, then open **Settings → Glasses → Simulate Ray-Ban camera** and tap **Preview camera stream**. This displays the prerecorded sample MP4 through Meta's MockDeviceKit camera stream. Use **Choose mock scan photo** to replace the still photo returned by **Scan with Ray-Ban Meta**. To open the preview automatically, add `--mock-live` under **Product → Scheme → Edit Scheme → Run → Arguments Passed On Launch**. The default mock video and photo come from Meta's [CameraAccess sample](https://github.com/meta/meta-wearables-dat-ios/tree/main/samples/CameraAccess/CameraAccess/TestResources). This tests the app's camera session and capture flow, not real glasses registration or wireless transport.
+
+## Reading a deal
+
+The iPhone automatically selects listings when at least three prices agree on a model code and category. Vehicles, ambiguous models and products without a clear code need manual review. Check model, condition, missing parts and shipping. Adjust the selection as needed. Enter a shorter model name in the search box to refine the sold listings link. A photo search can return visually similar but unrelated products.
+
+The native FastAPI scan uses condition-matched SoldComps.io sales when its server API key is configured; otherwise it uses active eBay asks. One or two matching results still produce a provisional Yes/No marked low confidence. Sold comps are shown separately from active eBay listings, with their sample count and source. Choose the condition of the item you plan to buy; used is the default, and results are not mixed across conditions. The SoldComps cache serves recent results for up to 14 days with reduced confidence after day 7. The optional active-listing cost gate is disabled by default until its false-negative rate is checked against a representative sold-data holdout. The browser-only Node route still uses active asks and manually entered sold prices. Adjust the assumed 15% fee, $8 shipping and other expenses, and $20 minimum profit in Settings. Photo recognition can suggest condition only from visible evidence; photos cannot confirm hidden damage or working order. Include packaging, repairs, fixed fees and purchase taxes in your costs.
+
+Rezilla only shows a buy verdict after it has a model-level match. It samples up to 100 active listings and asks you to choose a storage or hardware version when several versions have enough comparable listings. Broad categories and unresolved model choices need a more specific search or a label photo first. Active asks are not sold prices; the browser can use three or more manually entered recent sales. Listing drafts can be prepared from a confirmed match and reviewed before continuing to eBay. Rezilla does not publish listings directly yet.
+
+## Local checks
+
+Run `node --test Tests/*.test.mjs` for browser, recognition and server coverage. Run `swiftc Rezilla/FastEstimate.swift Tests/FastEstimateMain.swift -o /tmp/rezilla-fast-estimate-check && /tmp/rezilla-fast-estimate-check` for native FastAPI estimate parity and gate-skip checks. `Tests/main.swift` still covers broader market helpers and requires an iOS-capable build because `Market.swift` imports UIKit.
+
+### Xcode build
+
+The shared **Rezilla** scheme is at `Rezilla.xcodeproj/xcshareddata/xcschemes/Rezilla.xcscheme`. After installing full Xcode and selecting it as the active developer directory, resolve the Meta SDK and build for Simulator:
+
+```sh
+xcodebuild -resolvePackageDependencies -project Rezilla.xcodeproj -scheme Rezilla
+xcodebuild -showdestinations -project Rezilla.xcodeproj -scheme Rezilla
+xcodebuild -project Rezilla.xcodeproj -scheme Rezilla -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/rezilla-derived build CODE_SIGNING_ALLOWED=NO
+```
+
+Simulator builds use ad-hoc signing so Xcode does not need to provision the Hotspot, Wi-Fi Information, and Wi-Fi Aware entitlements for a Personal Team. Installing on a physical iPhone requires a team that supports those capabilities and the appropriate Meta Developer Center configuration.
+
+## Browser version without Xcode
+
+Run `node server.mjs` with Node 22.19 or newer, then open http://127.0.0.1:8787/. The app uses Apple Vision barcode/OCR preprocessing and eBay visual and keyword search; it does not download or run a large language model. **Try example** works offline. For live matching, put your [eBay production keys](https://developer.ebay.com/my/keys) with Browse access in the ignored project file `.env`. Fill in `EBAY_APP_ID=` and `EBAY_CERT_ID=` on separate lines. The server reads the file on each search. Never share this file.
+
+For phone testing, stop the local server and run `node server.mjs --phone` on a trusted private Wi-Fi network. Open the printed LAN URL in Safari on the same network. Keep the URL private. This mode uses unencrypted HTTP between the phone and Mac and anyone with the URL on the network can use your search quota. Stop with Control-C when done.
+
+Choose a photo or search by model. eBay visual search suggests possible matches, and Apple Vision OCR/barcode hints help narrow them. If results are unclear, Rezilla keeps the item unconfirmed rather than inventing an identity. The eBay results list follows the selected condition; pricing uses its separately filtered comparables. Enter your buy price to get a verdict. The browser uses the phone's photo picker and does not control glasses. Run `node --test Tests/server.test.mjs` for mock API checks.
+
+### Browser product matching
+
+On macOS, build the optional Apple Vision label reader from the project root with `swiftc Recognize.swift -o .rezilla-ocr`. Rezilla sends the resized photo to eBay as before and processes label text locally. If Vision is unavailable, times out or cannot read the label, matching falls back to eBay titles and categories. Only codes that appear in listings count as label matches. Recognized text is never sent separately or stored.
+
+“Likely model” means listing titles suggest a model. “Category only” means the model is unverified. Confirm the model, trim, capacity and condition before relying on estimates. Run `node --test Tests/*.test.mjs` for browser, recognition and API tests.
+
+### Voice, sales and history
+
+- Browser voice input can enter the buy price or a defect description. The app shows verdicts on screen without speaking them. The last 30 estimates are stored in this browser without photos. Edits update the same entry. **Recheck** runs a fresh name search using the prior buy price. **Clear history** removes the local records.
+- **Use recent sales** accepts three or more space-separated USD sale prices from the last 90 days. Their median replaces the normal pricing source. Clear the field to go back. For the optional sell-through calculation, enter matching sold and unsold ended listing counts for the same period. The app divides sold by all ended listings. This describes the sample, not a guaranteed time to sell. [eBay Product Research](https://export.ebay.com/en/services-tools/product-research/) can help find data. The native FastAPI scan can fetch SoldComps.io data when its backend key is configured; the browser route still supports manual sold prices.
+- On a signed iPhone build, connect the glasses, finish a manual scan to approve permissions, then enable **Settings → Enable Siri scans**. Say “Scan a deal with Rezilla” and give the price when asked. Keep the iPhone unlocked and the app ready. Each request opens Rezilla and sends one photo to eBay. Siri and glasses capture still require device validation.
+
+### Separate iPhone test server
+
+On trusted private Wi-Fi, run `node phone.mjs` in a second terminal. This leaves the desktop server running and listens on one private IPv4 interface at port 8788. To choose an interface, pass its private IPv4 address. The terminal prints a temporary file path. Use `swift PhoneQR.swift PATH` and `open PATH.png`, substituting that path for PATH. Scan the QR code from your iPhone on the same network. The link grants search access and uses unencrypted HTTP. Keep it private. Stop the phone server with Control-C. Restarting rotates the link.
+
+### Recognition and condition
+
+Apple Vision runs on the iPhone for barcode, text extraction and label cropping; Rezilla sends a resized image and optional retry crop with OCR line hints to FastAPI. The backend filters and reconciles eBay visual matches and listing titles. Ambiguous results stay unconfirmed and cannot produce a buy verdict. User-entered defects use a small deterministic rule set on the phone; Rezilla does not run a local or cloud LLM.
+
+For native FastAPI scans, add `COPILOT_SOLD_COMPS_API_KEY` to the ignored project `.env` file to enable SoldComps.io. Keep the key on the backend; never put it in the iOS app or commit it. The server requests up to 20 recent US sales and uses a schema-versioned cache: fresh for seven days, confidence-decayed through day 14, with explicit empty results cached for at most 24 hours. Provider errors fall back to active eBay asks with low confidence. `COPILOT_ACTIVE_TO_SOLD_FACTOR` defaults to `0.80`. `COPILOT_ACTIVE_GATE_ENABLED` defaults to `false`; keep it off until a representative sold-labeled holdout validates the early-exit false-negative rate. Cache single-flight is process-local, so use one worker until shared Redis locking is added. The app attributes displayed sale data to SoldComps.io as required by its terms.
+
+### Live camera and spoken prices
+
+**Start live scan** runs on localhost or a trusted HTTPS origin. After camera permission, hold the item steady for about two seconds. The browser compares small preview frames locally, sends one resized snapshot through the ordinary photo search, then stops the camera. **Stop camera** or leaving the page cancels capture. Starting a new live scan after a result clears the previous buy price.
+
+**Say price** uses browser speech recognition where available. Your browser may process audio through its speech service. Otherwise the button opens a text keyboard so you can use system dictation, then tap Done. Try “forty five dollars” or “twenty dollars and fifty cents.” Check the displayed amount before buying.
+
+The default phone link uses HTTP. Use **Take photo** and keyboard dictation there. To enable live camera access on iPhone, the phone must trust the server's HTTPS certificate for the Mac's LAN IP. With a matching certificate, set REZILLA_TLS_CERT and REZILLA_TLS_KEY to the PEM file paths in the shell environment before launching phone.mjs. Use the new HTTPS QR link. The HTTPS and HTTP sites have separate browser histories.
+
+### Hosted phone beta
+
+Connect a dedicated Rezilla repository to Render as a Blueprint using `render.yaml`. Enter production eBay keys in Render's environment settings. Keep `.env` and local certificates out of the repository. The hosted server exposes /health and gates the app and search behind the generated REZILLA_ACCESS_PATH. Use the service's HTTPS URL followed by that private path and a trailing slash in Rezilla settings. Share the link only with testers. Hosted beta searches are capped at 20 per minute per server instance. Render's free tier can sleep. Recognition uses eBay image matches and listing titles; defect reserves use deterministic rules.
+
+Before public launch, replace the shared private link with user authentication and per-user quotas.
+
+The native iPhone app stores up to 30 estimate summaries on the device. It saves the item title, buy price, verdict, profit, and date. It does not save scan photos. Open **Recent scans** to review or recheck an item. Clearing history asks for confirmation.

@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: rezilla
+    runtime: node
+    plan: free
+    buildCommand: node --check server.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.19.0
+      - key: REZILLA_HOSTED
+        value: "1"
+      - key: REZILLA_ACCESS_PATH
+        generateValue: true
+      - key: EBAY_APP_ID
+        sync: false
+      - key: EBAY_CERT_ID
+        sync: false
+  - type: web
+    name: rezilla-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: COPILOT_COMPS_PROVIDER
+        value: live
+      - key: COPILOT_ACTIVE_GATE_ENABLED
+        value: "false"
+      - key: COPILOT_EBAY_CLIENT_ID
+        sync: false
+      - key: COPILOT_EBAY_CLIENT_SECRET
+        sync: false

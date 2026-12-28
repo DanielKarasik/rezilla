@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rezilla · Deal checker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101615;color:#f1f6f3;font:16px/1.45 system-ui,sans-serif;color-scheme:dark}
+main{width:min(910px,92%);margin:4vh auto}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #36433f;padding-bottom:18px;margin-bottom:28px}
+strong{font-size:25px;letter-spacing:-1px}
+svg{vertical-align:middle;margin-right:8px}
+small,p,label,.line{color:#b9c8c4;font-size:14px}
+h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.6px;margin:0}
+p{margin:6px 0 22px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}
+#result{grid-column:2;grid-row:1 / span 2}
+#options details{margin:0;border:0;padding:0}
+section,aside{background:#1b2422;border:1px solid #35433f;border-radius:22px;padding:clamp(16px,3vw,26px)}
+label{display:block}
+input,button{border:1px solid #42534d;background:#111816;color:white;border-radius:10px;padding:11px;font:inherit}
+textarea,select{display:block;width:100%;margin:6px 0 14px;border:1px solid #42534d;background:#111816;color:white;border-radius:10px;padding:11px;font:inherit}
+input{display:block;width:100%;margin:6px 0 14px;font-size:16px;min-width:0}
+button{cursor:pointer;font-weight:600;font-size:14px}
+button:hover{border-color:#7af4b9}
+input:focus-visible,button:focus-visible{outline:2px solid #7af4b9}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#cost{font-size:25px;font-weight:650}
+a,summary{color:#7af4b9;cursor:pointer;font-size:14px}
+details{margin-top:20px;border-top:1px solid #35433f;padding-top:16px}
+summary{margin-bottom:12px}
+.line{margin:13px 0}
+b{color:white;font-variant-numeric:tabular-nums}
+#hero{border-radius:15px;background:#98f4c8;color:#10291e;padding:20px}
+#hero.pass{background:#ffce97}
+#hero.wait{background:#dce6e2}
+#verdict{font-size:40px;font-weight:750}
+#net{display:block;font-size:clamp(36px,5vw,52px);font-weight:700;letter-spacing:-2px}
+#net{overflow-wrap:anywhere}
+#hero.range #net{font-size:24px;letter-spacing:-0.5px}
+#hero.range #verdict{font-size:18px}
+button:disabled{opacity:.45;cursor:default}
+footer{margin-top:18px;font-size:13px;color:#a1b3ac}
+@media(max-width:690px){#result{grid-column:auto;grid-row:auto}.grid{grid-template-columns:1fr}main{margin:18px auto}header{margin-bottom:18px}}
+#scan{background:#98f4c8;color:#10291e;margin-bottom:10px}
+#preview{width:100%;max-height:180px;object-fit:contain;margin:10px auto}
+#matches,#allRows{max-height:320px;overflow:auto}
+.match{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #35433f}
+.match img{width:52px;height:52px;object-fit:contain}
+.match small{flex:1;cursor:pointer;overflow-wrap:anywhere}
+#status{margin:8px 0 14px;color:#98f4c8}
+input[hidden]{display:none}
+[hidden]{display:none!important}
+.toggle{display:flex;align-items:center;gap:10px;padding:6px 0}
+.toggle input{margin:0;width:19px;height:19px;accent-color:#98f4c8}
+#history{margin-top:20px}
+#history summary{font-size:17px;font-weight:600}
+.record{padding:13px 0;border-top:1px solid #35433f;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.record div{flex:1;min-width:140px;overflow-wrap:anywhere}
+.record small{display:block}
+.record button{font-size:13px;padding:9px}
+#source{margin:10px 0;color:#98f4c8}
+#research{margin-bottom:15px}
+#take{display:none}
+.grid>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:690px),(pointer:coarse){
+  #take{display:block;background:#98f4c8;color:#10291e;width:100%;margin-bottom:10px}
+  #scan{background:#111816;color:white;margin:0}
+  .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  button{min-height:46px}
+  #preview{max-height:120px}
+  .grid{gap:12px}
+  #hero{padding:14px}
+  #cost{margin-bottom:0}
+  .line{flex-wrap:wrap}
+}
+#vision{font-size:14px;margin-top:10px;color:#dce6e2}#variants{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#live{background:#98f4c8;color:#10291e;width:100%;margin-bottom:8px}
+#feed{display:block;object-fit:contain;width:100%;max-height:36vh;background:black;border-radius:14px}
+#hold{width:100%;accent-color:#98f4c8}
+#liveNote,#heard{display:block;color:#98f4c8}
+#priceEntry{display:flex;align-items:center;gap:10px;margin:6px 0}
+#priceEntry input{flex:1;margin:0}
+#priceEntry button{min-height:48px}
+</style></head>
+<body><main>
+<header><strong><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="#91f8c4" stroke-width="3" stroke-linecap="round"><path d="M4 12V5h7m14 0h7v7M4 24v7h7m14 0h7v-7M9 23l7-7 5 4 6-8"/></svg>Rezilla</strong><small>Deal checker · USD</small></header>
+<h1>Worth picking up?</h1>
+<p>Search by photo or model, then enter your buy price.</p>
+<div class="grid">
+<section>
+<label>Item<input id="item" maxlength="100" placeholder="Brand and model"></label>
+<button id="live">Start live scan</button>
+<small id="liveHelp">Hold still to send one frame to eBay. The camera then stops.</small>
+<div id="viewer" hidden><video id="feed" muted playsinline autoplay></video><progress id="hold" max="7" value="0" aria-label="Hold steady"></progress></div>
+<small id="liveNote" role="status"></small>
+<button id="take">Take photo</button>
+<input type="file" hidden accept="image/*" capture="environment" id="camera">
+<div class="pair"><button id="scan">Choose photo</button><button id="lookup">Search by name</button></div>
+<input type="file" hidden accept="image/*" id="photo">
+<small>Your Mac checks the photo, then sends a resized copy to eBay.</small>
+<img id="preview" alt="Selected item" hidden>
+<div id="vision" hidden></div><div id="status" role="status"></div><div id="variants" hidden></div>
+<strong id="sandbox" hidden>Sandbox · Test prices only</strong>
+<label for="cost">Buy price ($)</label>
+<div id="priceEntry"><input id="cost" inputmode="decimal" placeholder="0.00" enterkeyhint="done"><button id="say">Say price</button></div>
+<small id="heard" role="status"></small>
+<label for="itemCondition">Item condition</label>
+<select id="itemCondition"><option>Used</option><option>New</option><option>Open box</option><option>Refurbished</option></select>
+<label for="defects">Defects or missing parts</label>
+<div id="priceEntry"><input id="defects" placeholder="e.g. cracked screen, missing charger"><button id="sayDefects">Speak</button></div>
+<small id="defectNote" role="status">Describe damage or missing parts to add a reserve.</small>
+</section>
+<aside id="result">
+<div id="hero" aria-live="polite"><div id="verdict"></div><output id="net"></output><div id="caption"></div></div>
+<div id="source" hidden></div>
+<div id="confidence" hidden>
+<div class="line">Estimated resale range<b id="resaleRange"></b></div>
+<div class="line">Estimated profit range<b id="profitRange"></b></div>
+<small id="rangeNote"></small>
+</div>
+<details id="breakdown" hidden><summary>Pricing details</summary><div id="math">
+<div class="line">Maximum buy price<b id="max"></b></div>
+<div class="line"><span id="medianLabel">Median listing price</span><b id="median"></b></div>
+<div class="line"><span id="saleLabel">Sale at 10% below median</span><b id="sale"></b></div>
+<div class="line">Selling fee<b id="charge"></b></div>
+<div class="line">Shipping and other costs<b id="other"></b></div>
+<div class="line">Condition reserve<b id="conditionCost"></b></div>
+<div class="line" id="beforeReserveLine" hidden>Profit before condition reserve<b id="beforeReserve"></b></div>
+</div><div class="line"><a id="active" target="_blank" rel="noopener noreferrer">Find listings ↗</a><a id="sold" target="_blank" rel="noopener noreferrer">Check sold prices ↗</a></div>
+<div id="matches"></div></details>
+<section id="allEbayResults" hidden><strong id="allEbaySummary">All eBay results</strong><div id="allRows"></div></section>
+<section id="listing" hidden>
+<strong>Create an eBay draft</strong>
+<p>Review the listing details, then finish the listing on eBay.</p>
+<button id="makeDraft">Prepare draft</button>
+<div id="draftFields" hidden>
+<label>Title<input id="draftTitle" maxlength="80"></label>
+<label>Asking price ($)<input id="draftPrice" inputmode="decimal"></label>
+<label>Condition<select id="draftCondition"><option>Used</option><option>New</option><option>For parts or not working</option></select></label>
+<label>Description<textarea id="draftDescription" rows="6"></textarea></label>
+<small id="draftNote">Check item specifics, category, photos, shipping and returns on eBay.</small>
+<div class="pair"><button id="copyDraft">Copy details</button><button id="openSeller">Continue on eBay</button></div>
+</div>
+</section>
+<details id="research" hidden><summary>Use recent sales (optional)</summary>
+<a id="salesLink" target="_blank" rel="noopener noreferrer">Check sold listings ↗</a>
+<p>Use sales of the same model and condition from the last 90 days. Skip hidden offer prices.</p>
+<label>Sold prices in USD, separated by spaces<input id="sales" placeholder="85 90 100" autocomplete="off"></label>
+<small id="salesNote"></small>
+<div class="pair">
+<label>Sold listings<input id="soldCount" inputmode="numeric"></label>
+<label>Ended unsold<input id="unsoldCount" inputmode="numeric"></label>
+</div>
+<small id="through"></small>
+</details>
+</aside>
+<section id="options"><details><summary>Fees, shipping and profit goal</summary>
+<div class="pair"><label>Selling fee (%)<input id="fee" inputmode="decimal" value="15"></label>
+<label>Other costs ($)<input id="extras" inputmode="decimal" value="8"></label></div>
+<label>Minimum profit ($)<input id="goal" inputmode="decimal" value="20"></label></details>
+<div class="pair"><button id="clear">New item</button><button id="reset">Try example</button></div>
+</section></div>
+<details id="history"><summary id="historyLabel">Recent scans</summary>
+<div class="line"><small>Last 30 estimates in this browser. No photos stored.</small><button id="erase">Clear history</button></div>
+<div id="records"></div></details>
+<footer>Estimates use active listing prices unless you add sales. Actual sale prices may differ.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const fields=[...document.querySelectorAll('input[inputmode],#item')];
+const dollars=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+function cents(s){
+  const value=s.trim().replace(/^\$\s*/, '').replace(/^(\d{1,3}),(\d{3})(?=\.|$)/,'$1$2').replace(',','.').replace(/\.$/,'');
+  return /^[0-9]{1,7}(\.[0-9]{1,2})?$/.test(value)?Math.round(Number(value)*100):NaN;
+}
+function readSales(value){
+  if(!value.trim())return [];
+  const list=value.trim().split(/[;\s]+/).map(cents);
+  return list.length>=3 && list.every(n=>n>0)?list:null;
+}
+function sellThrough(sold,unsold){
+  if(![sold,unsold].every(v=>/^\d{1,8}$/.test(v)))return null;
+  const total=Number(sold)+Number(unsold);
+  return total?100*Number(sold)/total:null;
+}
+function defectReserve(description){
+  const rules=[
+    [/does not turn on|won.t turn on|not working|dead|water damage|water damaged|won.t work|doesn.t work/i,10000,'Major fault'],
+    [/cracked|broken screen|screen damage|shattered/i,5000,'Cracked or broken'],
+    [/missing charger|no charger|charger missing/i,1500,'Missing charger'],
+    [/missing (?:a )?(?:part|piece|component)|incomplete|parts missing/i,2500,'Missing parts'],
+    [/battery|won.t hold charge|short battery/i,2500,'Battery issue'],
+    [/scratch|scuffed|cosmetic wear|dent/i,1000,'Cosmetic damage']
+  ];
+  const found=rules.filter(([pattern])=>pattern.test(description));
+  return {amount:Math.min(15000,found.reduce((sum,[,cost])=>sum+cost,0)),labels:found.map(([, ,label])=>label)};
+}
+let conditionModel=null,conditionTimer=null,conditionRequest=0,conditionUnavailable='';
+function calculate(prices,buy,rate,other,goal,conservative=false,completed=false){
+  const description=el('defects').value.trim();
+  const condition=conditionModel?.description===description
+    ? {amount:conditionModel.reserve,labels:conditionModel.summary?[conditionModel.summary]:[]}
+    : defectReserve(description);
+  if(prices.length<1 || prices.some(p=>!(p>0)) || ![buy,rate,other,goal].every(Number.isFinite) || rate>10000) return null;
+  prices.sort((a,b)=>a-b);
+  const i=prices.length>>1;
+  const median=Math.floor((prices[i]+prices[(prices.length-1)>>1])/2);
+  const basis=conservative?prices[Math.floor((prices.length-1)/4)]:median;
+  const sale=completed?median:Math.floor(basis*90/100),charge=Math.ceil(sale*rate/10000);
+  const totalOther=other+condition.amount;
+  const proceeds=sale-charge-totalOther,net=proceeds-buy;
+  const resale = price => completed ? price : Math.floor(price * 90 / 100);
+  const low = resale(prices[Math.floor((prices.length - 1) / 4)]);
+  const high = resale(prices[Math.ceil((prices.length - 1) * 3 / 4)]);
+  const profit = price => price - Math.ceil(price * rate / 10000) - totalOther - buy;
+  const profitLow = profit(low), profitHigh = profit(high);
+  const threshold = Math.max(1, goal);
+  return {median,sale,charge,other,condition,net,low,high,profitLow,profitHigh,
+    sensitive: profitLow < threshold && profitHigh >= threshold, max:proceeds-Math.max(1,goal),pick:net>0 && net>=goal};
+}
+function update(){
+  const q=encodeURIComponent(el('item').value.trim());
+  for(const id of ['active','sold','salesLink']){
+    if(q) el(id).href='https://www.ebay.com/sch/i.html?_nkw='+q+(id!=='active'?'&LH_Sold=1&LH_Complete=1':'&LH_BIN=1');
+    else el(id).removeAttribute('href');
+  }
+  const research=phase==='ready'||phase==='insufficient';
+  el('research').hidden=!research;
+  const sales=research?readSales(el('sales').value):[];
+  const completed=!!sales?.length;
+  const rate=sellThrough(el('soldCount').value,el('unsoldCount').value);
+  el('through').textContent=rate===null?'Use the same 90-day period for both counts.':rate.toFixed(1)+'% of ended listings sold.';
+  el('salesNote').textContent=sales===null?'Enter at least 3 valid prices or clear the field.':completed?'Using the median of your '+sales.length+' sales.':'Leave blank to use active listings.';
+  const identityReady=phase==='example'||(currentIdentity && ['Search model','Label match','Likely model','Possible model','Likely edition','Possible vehicle'].includes(currentIdentity.source));
+  const result=(!identityReady||(!completed && vehicleRange)||sales===null)?null:calculate(completed?[...sales]:[...prices],...['cost','fee','extras','goal'].map(id=>cents(el(id).value)),rough,completed);
+  lastResult=result;
+  el('listing').hidden=!(result && identityReady && (phase==='ready'||completed) && !vehicleRange);
+  const description=el('defects').value.trim();
+  const condition=conditionModel?.description===description
+    ? {amount:conditionModel.reserve,labels:conditionModel.summary?[conditionModel.summary]:[]}
+    : defectReserve(description);
+  const modelReady=conditionModel?.description===description;
+  const modelUnavailable=conditionUnavailable===description;
+  el('defectNote').textContent=modelReady
+    ? (condition.amount?'Model reserve '+dollars(condition.amount)+' · '+condition.labels.join('. '):'No repair reserve suggested.')
+    : modelUnavailable
+      ? (condition.amount?'Rule-based reserve '+dollars(condition.amount)+' · model unavailable':'Model unavailable; review the described condition manually.')
+      : condition.amount?'Quick reserve '+dollars(condition.amount)+' · Checking the description…'
+      : description?'Checking defect description…':'Describe damage or missing parts to add a reserve.';
+  const validBuy=Number.isFinite(cents(el('cost').value));
+  const uncertain=phase==='insufficient'&&!completed;
+  el('hero').className=result?(result.pick?'':'pass'):'wait';
+  el('verdict').textContent=result?(result.pick?'Yes':'No'):uncertain?'Unsure':'';
+  el('net').textContent=result?dollars(result.net):'';
+  el('caption').textContent=result?'Estimated profit'+(result.condition.amount>0?' after condition reserve':'')+' · '+(result.pick?'Meets ':result.net<=0?'No profit after costs. Goal is ':'Below ')+dollars(cents(el('goal').value))+(result.net<=0?'':' goal'):
+    phase==='loading'?'Checking eBay…':
+    phase==='error'?el('status').textContent:
+    !identityReady && phase!=='example'?el('status').textContent:
+    uncertain?'Too few consistent prices. Search by brand and model.':
+    !prices.length && phase==='idle'?'Choose a photo or search by name.':
+    !validBuy?'Enter a buy price like 45 or 45.50.':'Check fees and profit goal.';
+  if(result && rough && !completed)el('caption').textContent='Low confidence · '+el('caption').textContent;
+  el('saleLabel').textContent=rough?'Sale at 10% below lower quartile':'Sale at 10% below median';
+  el('medianLabel').textContent=completed?'Median sold price':'Median listing price';
+  if(completed)el('saleLabel').textContent='Expected resale';
+  if(sales===null)el('caption').textContent=el('salesNote').textContent;
+  if(vehicleRange && !completed && sales!==null){
+    el('hero').className='range wait';
+    el('verdict').textContent='Asking prices';
+    el('net').textContent=vehicleRange;
+    el('caption').textContent='Prices vary too much for a profit estimate. Check year, trim and mileage.';
+  }
+  el('confidence').hidden = !result;
+  if (result) {
+    const range = (low, high) => low === high ? dollars(low) : dollars(low) + ' – ' + dollars(high);
+    el('resaleRange').textContent = range(result.low, result.high);
+    el('profitRange').textContent = range(result.profitLow, result.profitHigh);
+    const count = completed ? sales.length : prices.length;
+    el('rangeNote').textContent = (result.sensitive ? 'Borderline. The verdict changes within this range. ' : '') +
+      (rough || count < 5 ? 'Low confidence. ' : '') +
+      count + (completed ? ' supplied sold prices.' : ' active listings. Sale prices may differ.');
+  }
+  el('beforeReserveLine').hidden=!result||result.condition.amount<=0;
+  el('beforeReserve').textContent=result?dollars(result.net+result.condition.amount):'—';
+  el('math').hidden=!!vehicleRange&&!completed;
+  el('breakdown').hidden=!result && !vehicleRange;
+  for(const id of ['max','median','sale','charge','other'])
+    el(id).textContent=!result?'—':result[id]<0?'Unreachable':dollars(result[id]);
+  el('conditionCost').textContent=result?dollars(result.condition.amount):'—';
+  const source=completed?'Your sold prices':phase==='example'?'Example':!el('sandbox').hidden?'Sandbox':'Active listings';
+  el('source').hidden=!result;
+  el('source').textContent=source+(rate===null?'':' · '+rate.toFixed(1)+'% of ended listings sold');
+  el('matches').hidden=completed;
+  recordResult(result,source,rate);
+}
+document.addEventListener('input',update);
+let prices=[];
+let phase='idle';
+let rough=false;
+let vehicleRange='';
+let currentIdentity=null;
+let lastResult=null;
+let sourceItems=[];
+let sourceAllItems=[];
+let sourcePhoto=false;
+let sourceCount=0;
+let generation=0;
+function clearSearch(){
+  stopInputs();el('heard').textContent='';
+  conditionModel=null;conditionUnavailable='';conditionRequest++;
+  if(conditionTimer)clearTimeout(conditionTimer);
+  if(el('status').textContent.startsWith('Example') && el('cost').value==='45') el('cost').value='';
+  for(const id of ['sales','soldCount','unsoldCount'])el(id).value='';
+  el('research').open=false;
+  rough=false;
+  vehicleRange='';
+  currentIdentity=null;
+  lastResult=null;
+  el('listing').hidden=true;
+  el('draftFields').hidden=true;
+  phase='idle';
+  generation++;
+  scanID=Date.now()+'-'+generation;
+  el('matches').replaceChildren();
+  el('allRows').replaceChildren();
+  el('allEbayResults').hidden=true;
+  el('vision').hidden=true;
+  el('variants').replaceChildren();
+  el('variants').hidden=true;
+  el('sandbox').hidden=true;
+  el('preview').hidden=true;
+  el('preview').removeAttribute('src');
+  el('status').textContent='';
+  prices=[];
+  el('breakdown').open=false;
+}
+el('clear').onclick=()=>{
+  clearSearch();
+  for(const f of fields) if(!f.closest('details')) f.value='';
+  update();el('item').focus();
+};
+el('reset').onclick=()=>{
+  clearSearch();
+  for(const f of fields) f.value=f.defaultValue;
+  el('item').value='Sony WH-1000XM4';
+  el('cost').value='45';
+  phase='example';
+  prices=[9500,11000,12000,13000];
+  el('status').textContent='Example · Fictional prices';
+  update();
+};
+el('item').oninput=()=>{if(el('status').textContent) clearSearch()};
+function matchesCondition(condition,wanted){
+  const value=condition||'';
+  if(wanted==='Used')return !/refurbished|open box|\bnew\b/i.test(value) && /used|pre.owned|acceptable|good|very good|excellent/i.test(value);
+  if(wanted==='New')return /\bnew\b/i.test(value) && !/open box|refurbished/i.test(value);
+  if(wanted==='Open box')return /open box/i.test(value);
+  if(wanted==='Refurbished')return /refurbished/i.test(value);
+  return false;
+}
+function selectListings(items,wanted=el('itemCondition').value){
+  const excluded=/\b(defective|no power|for parts|parts only|not working|broken|untested|as[ -]is|repair|replacement|box only|case only|lot of|bundle)\b/i;
+  const candidates=items.filter(item=>{
+    const condition=item.condition||'';
+    const text=item.title+' '+condition;
+    if(cents(item.price)<=0||excluded.test(text))return false;
+    return matchesCondition(condition,wanted);
+  });
+  if(candidates.length>=3){
+    const sorted=candidates.map(item=>cents(item.price)).sort((a,b)=>a-b);
+    const middle=sorted[Math.floor(sorted.length/2)];
+    const close=candidates.filter(item=>cents(item.price)>=middle*0.6 && cents(item.price)<=middle*1.5);
+    if(close.length>=3 && close.length>candidates.length/2)return {matches:close};
+    // Prefer the largest consistent price group, breaking ties toward lower prices.
+    let best=[];
+    for(const low of sorted){
+      if(low>middle)break;
+      const cluster=candidates.filter(item=>cents(item.price)>=low && cents(item.price)<=low*1.25);
+      if(cluster.length>best.length)best=cluster;
+    }
+    if(best.length>=3)return {matches:best};
+  }
+  return candidates.length?{matches:candidates,rough:true,lowSample:candidates.length<3}:{matches:[],eligible:0};
+}
+function vehicleGroup(items,query){
+  const cars=items.filter(i=>i.categories?.includes('Cars & Trucks'));
+  if(!cars.length)return null;
+  const groups=new Map();
+  for(const car of cars){
+    const model=car.categories[0];
+    const make=car.categories[car.categories.indexOf('Cars & Trucks')+1];
+    if(!make || !model || /^(other|cars & trucks|unspecified)$/i.test(model))continue;
+    const name=make+' '+model;
+    if(!groups.has(name))groups.set(name,{name,model,items:[]});
+    groups.get(name).items.push(car);
+  }
+  const options=[...groups.values()];
+  const requested=options.find(g=>query.toLowerCase().includes(g.model.toLowerCase()));
+  if(!requested && cars.length<3 && cars[0]!==items[0])return null;
+  // Prefer the highest-ranked vehicle, never a more common but different model.
+  return requested||options[0]||{name:'Unknown vehicle',items:[]};
+}
+function show(items,photoSearch=false,resultCount=items.length,identity=null,allListings=items){
+  sourceItems=items;
+  sourceAllItems=Array.isArray(allListings)?allListings:items;
+  sourcePhoto=photoSearch;
+  sourceCount=resultCount;
+  currentIdentity=identity;
+  const vehicleCandidate=items.some(item=>item.categories?.includes('Cars & Trucks'));
+  const needsConfirmation=(!identity && !vehicleCandidate) || ['No product detected','eBay visual suggestion','Category only','Multiple possible models','Generation uncertain','No exact match','Conflicting models','Multiple editions','Confirm model'].includes(identity?.source);
+  if(needsConfirmation && identity?.source!=='eBay visual suggestion')items=[];
+  const car=vehicleGroup(items,photoSearch?'':el('item').value);
+  const selection=selectListings(car?car.items:items);
+  const matches=selection.matches;
+  rough=Boolean(selection.rough);
+  const lowSample=Boolean(selection.lowSample);
+  phase=matches.length?'ready':'insufficient';
+  prices=matches.map(item=>cents(item.price));
+  vehicleRange='';
+  if(car && prices.length>=3 && (rough || Math.max(...prices)>2*Math.min(...prices))){
+    vehicleRange=[Math.min(...prices),Math.max(...prices)].map(n=>dollars(n).replace(/\.00$/,'')).join(' – ');
+  }
+  const receipt=photoSearch && identity?.source!=='No product detected'?'eBay received your photo. ':'';
+  const summary=needsConfirmation?((identity?.source||'No confirmed model')+'. Confirm the exact model before pricing.'):
+    car?car.name+' · '+matches.length+' '+el('itemCondition').value.toLowerCase()+' comps.'+(lowSample?' Low confidence: fewer than 3 matches.':'')+(matches.length?'':' No matching vehicle comps.'):
+    matches.length?matches.length+' '+el('itemCondition').value.toLowerCase()+' comp'+(matches.length===1?'':'s')+' used for pricing.'+(lowSample?' Low confidence: fewer than 3 matches.':'') :
+    'No '+el('itemCondition').value.toLowerCase()+' comps match after exclusions.';
+  el('status').textContent=receipt+resultCount+' listings returned. '+summary+
+    (rough && !lowSample && !vehicleRange?' Prices vary widely. Using a lower estimate.':'');
+  for(const item of matches){
+    const row=document.createElement('div');
+    row.className='match';
+    if(item.image){
+      const img=new Image();
+      img.src=item.image;img.alt='';img.loading='lazy';row.append(img);
+    }
+    const label=document.createElement('small');
+    label.textContent=item.title+' · '+item.condition+' · $'+item.price;
+    row.append(label);
+    if(item.link){
+      const a=document.createElement('a');
+      a.href=item.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent='View ↗';row.append(a);
+    }
+    el('matches').append(row);
+  }
+  const allRows=el('allRows');
+  allRows.replaceChildren();
+  const conditionListings=sourceAllItems.filter(item=>matchesCondition(item.condition,el('itemCondition').value));
+  el('allEbaySummary').textContent='eBay results · '+el('itemCondition').value+' · '+conditionListings.length;
+  if(sourceAllItems.length && !conditionListings.length){
+    const note=document.createElement('small');
+    note.textContent='No '+el('itemCondition').value.toLowerCase()+' listings returned.';
+    allRows.append(note);
+  }
+  for(const item of conditionListings){
+    const row=document.createElement('div');
+    row.className='match';
+    if(item.image){
+      const img=new Image();
+      img.src=item.image;img.alt='';img.loading='lazy';row.append(img);
+    }
+    const label=document.createElement('small');
+    label.textContent=item.title+' · '+(item.condition||'Condition unknown')+' · $'+item.price;
+    row.append(label);
+    if(item.link){
+      const a=document.createElement('a');
+      a.href=item.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent='View ↗';row.append(a);
+    }
+    allRows.append(row);
+  }
+  el('allEbayResults').hidden=sourceAllItems.length===0;
+  el('listing').hidden=true;
+  return car?.name||matches[0]?.title;
+}
+el('itemCondition').onchange=()=>{
+  if(phase==='ready'||phase==='insufficient'){
+    show(sourceItems,sourcePhoto,sourceCount,currentIdentity,sourceAllItems);
+    update();
+  }
+};
+el('makeDraft').onclick=()=>{
+  if(!lastResult||!currentIdentity)return;
+  const item=currentIdentity.name;
+  const cleanTitle=item.replace(/\s+/g,' ').trim().slice(0,80);
+  const defects=el('defects').value.trim();
+  el('draftTitle').value=cleanTitle;
+  el('draftPrice').value=(lastResult.sale/100).toFixed(2);
+  el('draftCondition').value=el('itemCondition').value;
+  el('draftDescription').value=defects
+    ? `${item}. Used item. Seller-reported condition: ${defects}. Please review the photos and condition details before purchase.`
+    : `${item}. Used item. Please review the photos and item specifics for the exact model, included accessories, and condition.`;
+  el('draftFields').hidden=false;
+  el('draftNote').textContent='Draft only. Verify the exact model, condition, item specifics, category, photos, shipping and returns before publishing.';
+};
+el('copyDraft').onclick=async()=>{
+  const content=`${el('draftTitle').value}\nPrice: $${el('draftPrice').value}\nCondition: ${el('draftCondition').value}\n\n${el('draftDescription').value}`;
+  try{await navigator.clipboard.writeText(content);el('draftNote').textContent='Copied. Paste the reviewed details into your eBay listing.'}
+  catch{el('draftNote').textContent='Clipboard access failed. Select and copy the fields manually.'}
+};
+el('openSeller').onclick=()=>window.open('https://www.ebay.com/sl/sell','_blank','noopener,noreferrer');
+async function search(file){
+  const query=el('item').value.trim();
+  if(!file&&!query){el('item').focus();return}
+  clearSearch();
+  const run=generation;
+  if(file) el('item').value='';
+  phase='loading';
+  el('status').textContent=file?'Identifying your item…':'Searching eBay…';
+  update();
+  try{
+    if(location.protocol==='file:') throw Error('Open the local server at http://127.0.0.1:8787 for live search.');
+    let payload={query};
+    if(file){
+      const url=URL.createObjectURL(file);
+      try{
+        const img=new Image();img.src=url;
+        await img.decode();
+        if(run!==generation) return;
+        const canvas=document.createElement('canvas');
+        const scale=Math.min(1,1400/Math.max(img.width,img.height));
+        canvas.width=Math.max(1,Math.round(img.width*scale));
+        canvas.height=Math.max(1,Math.round(img.height*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        const jpeg=canvas.toDataURL('image/jpeg',0.84);
+        const crop=document.createElement('canvas');
+        const cropWidth=Math.max(1,Math.round(canvas.width*0.68));
+        const cropHeight=Math.max(1,Math.round(canvas.height*0.68));
+        crop.width=Math.min(1100,Math.round(cropWidth*1.35));
+        crop.height=Math.min(1100,Math.round(cropHeight*1.35));
+        crop.getContext('2d').drawImage(canvas,
+          Math.round((canvas.width-cropWidth)/2),Math.round((canvas.height-cropHeight)/2),cropWidth,cropHeight,
+          0,0,crop.width,crop.height);
+        const closeup=crop.toDataURL('image/jpeg',0.84);
+        el('preview').src=jpeg;el('preview').hidden=false;
+        payload={image:jpeg.split(',')[1],crop:closeup.split(',')[1]};
+        el('status').textContent='Identifying your item…';
+      }catch{throw Error('Try a different image, such as a JPEG.')}
+      finally{URL.revokeObjectURL(url)}
+    }
+    if(file){
+      const identifiedResponse=await fetch('./identify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const identified=await identifiedResponse.json();
+      if(run!==generation)return;
+      if(!identifiedResponse.ok)throw Error(identified.error||'Could not identify the photo.');
+      if(!identified.scanId){
+        const identity=identified.identity||{name:'No confirmed model',source:'No product detected'};
+        currentIdentity=identity;
+        phase='insufficient';
+        el('item').value='';
+        el('vision').hidden=false;
+        el('vision').textContent=identified.vision?'Photo did not contain a clear product.':'Could not confirm a product.';
+        el('status').textContent=identity.source==='No product detected'
+          ?'No product detected. Retake the photo with the item clearly in frame.'
+          :'Could not confirm the item. Try another photo or search by name.';
+        update();
+        return;
+      }
+      payload.scanId=identified.scanId;
+      if(['New','Used','Open box','Refurbished'].includes(identified.condition))el('itemCondition').value=identified.condition;
+      if(!el('defects').value.trim() && identified.visibleDefects){
+        el('defects').value=identified.visibleDefects;
+        el('defects').dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      el('status').textContent=identified.fallback?'Could not identify the item confidently. Checking eBay visual matches…':identified.condition==='Unclear'?'Product detected. Condition unclear; using Used comps unless changed. Checking eBay…':'Product detected as '+identified.condition.toLowerCase()+'. Checking eBay…';
+    }
+    const response=await fetch('./search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await response.json();
+    if(run!==generation)return;
+    if(!response.ok)throw Error(data.error||'Search failed. Restart the local server.');
+    const title=show(data.items,data.photoSearch,data.resultCount,data.identity,data.allListings||data.items);
+    if(file){
+      const v=data.vision;
+      el('vision').hidden=false;
+      el('vision').textContent=v?.name?'Photo suggests '+[v.name,v.model?v.type:''].filter(Boolean).join(' · '):'Using eBay visual matches because local recognition was uncertain.';
+    }
+    const identity=data.identity;
+    if(file)el('item').value=identity?.source==='eBay visual suggestion'&&identity.name==='Product not confirmed'?'':identity?.name||title||'';
+    if(identity){
+      const choices=(identity.choices||[]).filter(choice=>choice!==identity.name);
+      if(choices.length){
+        const variants=el('variants');
+        variants.hidden=false;
+        for(const choice of choices){
+          const button=document.createElement('button');
+          button.textContent=choice.replace(/^Apple /,'');
+          button.onclick=()=>{el('item').value=choice;search()};
+          variants.append(button);
+        }
+      }
+      const description=(data.refined?'Refined search':'')+(data.refined?' · ':'')+identity.source+' · '+identity.name+'. ';
+      if(file && identity.source==='eBay visual suggestion'){
+        el('status').textContent=data.resultCount
+          ?'eBay returned '+data.resultCount+' visual matches, but the item is unconfirmed. Search the exact brand and model before pricing.'
+          :'eBay could not identify a likely match. Search by brand and model.';
+      }else if(data.items.length<3){
+        el('status').textContent=(file && identity.source!=='No product detected'?'eBay received your photo. ':'')+description+'Try a close-up of the model label or search by name.';
+      }else{
+        el('status').textContent=description+el('status').textContent;
+      }
+    }
+    if(file && identity?.source==='Generation uncertain'){
+      el('status').textContent=identity.name+' · Generation uncertain. '+(identity.choices.length?'Choose your model below.':'Try a photo of the model number.');
+    }
+    if(identity?.source==='Multiple variants'){
+      el('status').textContent=identity.name+' listings have different storage or hardware variants. Choose your version below before pricing.';
+    }
+    if(file && ['Conflicting models','Multiple editions'].includes(identity?.source)){
+      el('status').textContent=identity.source+'. Choose the code on the item or photograph its label.';
+    }
+    if(file && identity?.source==='Confirm model'){
+      el('status').textContent='No confirmed match. Tap the suggested name to search, or edit it above.';
+    }
+    el('sandbox').hidden=!data.sandbox;
+    update();
+  }catch(e){
+    if(run!==generation)return;
+    phase='error';
+    prices=[];
+    el('status').textContent=e.message;
+    update();
+  }
+}
+el('scan').onclick=()=>{stopInputs();el('photo').click()};
+el('take').onclick=()=>{stopInputs();el('camera').click()};
+el('camera').onchange=el('photo').onchange=event=>{
+  const file=event.target.files[0];
+  event.target.value='';
+  if(file)search(file);
+};
+el('lookup').onclick=()=>search();
+el('cost').onkeydown=event=>{
+  if(event.key!=='Enter')return;
+  if(phase==='idle' && el('item').value.trim() && !liveStream)search();
+  else el('cost').blur();
+};
+el('item').onkeydown=e=>{if(e.key==='Enter')search()};
+function stored(key,fallback){
+  try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+}
+function persist(key,value){
+  try{localStorage.setItem(key,JSON.stringify(value))}catch{}
+}
+const historyKey='rezilla.scans.v1';
+let records=stored(historyKey,[]);
+if(!Array.isArray(records))records=[];
+let timer,scanID='';
+function displayHistory(){
+  el('historyLabel').textContent='Recent scans · '+records.length;
+  el('erase').disabled=!records.length;
+  el('records').replaceChildren();
+  for(const record of records){
+    const row=document.createElement('div');
+    row.className='record';
+    const info=document.createElement('div');
+    const title=document.createElement('b');
+    title.textContent=record.name;
+    const detail=document.createElement('small');
+    detail.textContent=new Date(record.time).toLocaleDateString()+' · '+record.source+' · '+(record.condition||'Used')+' · Buy '+dollars(record.buy)+(record.defects?' · '+record.defects:'')+(record.rate==null?'':' · '+record.rate.toFixed(1)+'% sold');
+    info.append(title,detail);
+    const verdict=document.createElement('b');
+    verdict.textContent=(record.pick?'Yes':'No')+' · '+dollars(record.net);
+    const retry=document.createElement('button');
+    retry.textContent='Recheck';
+    retry.onclick=()=>{
+      el('item').value=record.name;
+      el('cost').value=(record.buy/100).toFixed(2);
+      el('defects').value=record.defects||'';
+      el('itemCondition').value=record.condition||'Used';
+      el('defects').dispatchEvent(new Event('input',{bubbles:true}));
+      search();
+      el('item').scrollIntoView({block:'center'});
+    };
+    row.append(info,verdict,retry);
+    el('records').append(row);
+  }
+}
+function recordResult(result,source,rate){
+  if(timer)clearTimeout(timer);
+  if(!result)return;
+  const name=el('item').value.trim()||'Item';
+  const buy=cents(el('cost').value);
+  if(typeof setTimeout==='undefined')return;
+  const id=scanID;
+  timer=setTimeout(()=>{
+    if(id!==scanID)return;
+    if(phase==='ready'||phase==='insufficient'){
+      if(el('sandbox').hidden){
+        const record={id,name,buy,net:result.net,pick:result.pick,source,rate,defects:el('defects').value.trim(),condition:el('itemCondition').value,time:Date.now()};
+        records=[record,...records.filter(r=>r.id!==id)].slice(0,30);
+        persist(historyKey,records);
+        displayHistory();
+      }
+    }
+  },850);
+}
+el('erase').onclick=()=>{
+  if(!window.confirm('Clear all saved scans from this browser?'))return;
+  records=[];
+  persist(historyKey,records);
+  displayHistory();
+};
+function spokenPrice(text){
+  const basic='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+  const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  function integer(s){
+    if(/^\d{1,7}$/.test(s))return Number(s);
+    const words=s.trim().split(/\s+/);
+    let sum=0;
+    if(words[1]==='hundred'&&basic.indexOf(words[0])>0&&basic.indexOf(words[0])<10){
+      sum=basic.indexOf(words.shift())*100;
+      words.shift();
+      if(words[0]==='and')words.shift();
+      if(!words.length)return sum;
+    }
+    if(words.length===1&&basic.includes(words[0]))return sum+basic.indexOf(words[0]);
+    const t=tens.indexOf(words.shift());
+    if(t<2)return NaN;
+    if(!words.length)return sum+t*10;
+    const unit=basic.indexOf(words[0]);
+    return words.length===1&&unit>0&&unit<10?sum+t*10+unit:NaN;
+  }
+  const s=text.toLowerCase().trim().replace(/[.!?]$/,'').replace(/([a-z])-([a-z])/g,'$1 $2')
+    .replace(/^(?:buy price|price|it costs|it's) (?:is )?/,'').replace(/^\$\s*/,'');
+  const numeric=cents(s.replace(/ dollars?$/,''));
+  if(Number.isFinite(numeric))return numeric;
+  const parts=s.match(/^(.*?) dollars?(?: and)? (.+?)(?: cents?)?$/);
+  if(parts){
+    const fraction=integer(parts[2]);
+    return fraction<=99?integer(parts[1])*100+fraction:NaN;
+  }
+  if(/ cents?$/.test(s))return integer(s.replace(/ cents?$/,''));
+  const point=s.split(' point ');
+  if(point.length===2){
+    const digits=point[1].split(' ').map(w=>/^\d$/.test(w)?Number(w):basic.indexOf(w));
+    if(digits.length<=2&&digits.every(n=>n>=0&&n<10))
+      return integer(point[0])*100+Number(digits.join('').padEnd(2,'0'));
+  }
+  return integer(s.replace(/ (dollars?|bucks)$/,''))*100;
+}
+
+let listening=null;
+function stopListening(){
+  const active=listening;
+  listening=null;
+  active?.abort();
+  el('say').textContent='Say price';
+}
+function setPrice(text){
+  const amount=spokenPrice(text);
+  if(!Number.isSafeInteger(amount)||amount<0||amount>999999999){
+    el('cost').value='';
+    update();
+    el('heard').textContent='Price unclear. Try “twenty dollars” or enter it below.';
+    return false;
+  }
+  el('cost').value=(amount/100).toFixed(2);
+  el('heard').textContent='Heard '+dollars(amount)+'. Edit if needed.';
+  update();
+  return true;
+}
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+el('say').onclick=()=>{
+  if(listening){stopListening();el('heard').textContent='';return}
+  if(!Speech||!window.isSecureContext){
+    el('cost').inputMode='text';
+    el('cost').focus();
+    el('cost').select();
+    el('heard').textContent='Use the keyboard microphone, then tap Done.';
+    return;
+  }
+  el('cost').value='';
+  update();
+  const mic=new Speech();
+  listening=mic;
+  mic.lang='en-US';
+  mic.interimResults=false;
+  mic.continuous=false;
+  el('say').textContent='Cancel';
+  el('heard').textContent='Listening for a price…';
+  mic.onresult=event=>{
+    if(listening!==mic)return;
+    const text=event.results[0][0].transcript;
+    listening=null;
+    el('say').textContent='Say price';
+    setPrice(text);
+  };
+  mic.onerror=()=>{if(listening===mic)el('heard').textContent='Voice unavailable. Use keyboard dictation or type the price.'};
+  mic.onend=()=>{
+    if(listening!==mic)return;
+    listening=null;
+    el('say').textContent='Say price';
+    if(el('heard').textContent.startsWith('Listening'))el('heard').textContent='No price heard. Try again.';
+  };
+  try{mic.start()}catch{mic.onerror();mic.onend()}
+};
+let defectMic;
+el('sayDefects').onclick=()=>{
+  if(defectMic){defectMic.abort();defectMic=null;el('sayDefects').textContent='Speak';return}
+  if(!Speech||!window.isSecureContext){
+    el('defects').focus();
+    el('defectNote').textContent='Use keyboard dictation or type the defect.';
+    return;
+  }
+  const mic=new Speech();defectMic=mic;mic.lang='en-US';mic.interimResults=false;mic.continuous=false;
+  el('sayDefects').textContent='Listening…';
+  mic.onresult=event=>{el('defects').value=event.results[0][0].transcript;el('defects').dispatchEvent(new Event('input',{bubbles:true}))};
+  mic.onerror=()=>{el('defectNote').textContent='Voice unavailable. Type the defect.'};
+  mic.onend=()=>{defectMic=null;el('sayDefects').textContent='Speak'};
+  try{mic.start()}catch{defectMic=null;el('sayDefects').textContent='Speak'}
+};
+el('defects').oninput=()=>{
+  const description=el('defects').value.trim();
+  conditionModel=null;conditionUnavailable='';
+  if(conditionTimer)clearTimeout(conditionTimer);
+  update();
+  const request=++conditionRequest;
+  if(!description)return;
+  conditionTimer=setTimeout(async()=>{
+    try{
+      const response=await fetch('./condition',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description})});
+      if(!response.ok){if(request===conditionRequest){conditionUnavailable=description;update()}return}
+      const result=await response.json();
+      if(request!==conditionRequest||description!==el('defects').value.trim())return;
+      if(!Number.isInteger(result.reserve)||result.reserve<0||result.reserve>10000||typeof result.summary!=='string')throw Error('Invalid condition response');
+      conditionModel={description,reserve:result.reserve,summary:result.summary};
+      update();
+    }catch{if(request===conditionRequest){conditionUnavailable=description;update()}}
+  },650);
+};
+el('cost').oninput=()=>{el('heard').textContent='';stopListening()};
+el('cost').onchange=()=>{
+  const field=el('cost');
+  if(field.value.trim()&&!Number.isFinite(cents(field.value)))setPrice(field.value);
+  field.inputMode='decimal';
+};
+
+function difference(a,b){
+  if(!a||!b||a.length!==b.length)return Infinity;
+  let total=0;
+  for(let i=0;i<a.length;i+=4)total+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);
+  return total/(a.length*0.75);
+}
+let session=0,liveStream=null,tick;
+function stopLive(){
+  session++;
+  if(tick)clearTimeout(tick);
+  liveStream?.getTracks().forEach(t=>t.stop());
+  liveStream=null;
+  el('feed').srcObject=null;
+  el('viewer').hidden=true;
+  el('live').textContent='Start live scan';
+  el('liveNote').textContent='';
+}
+function stopInputs(){
+  stopLive();stopListening();
+}
+async function startLive(){
+  if(!window.isSecureContext||!window.navigator?.mediaDevices?.getUserMedia){
+    el('liveNote').textContent='Live camera requires localhost or trusted HTTPS. Use Take photo instead.';
+    return;
+  }
+  stopInputs();
+  if(phase!=='idle'){
+    clearSearch();
+    el('item').value='';
+    el('cost').value='';
+    update();
+  }
+  el('hold').value=0;
+  const id=session;
+  el('live').textContent='Stop camera';
+  el('liveNote').textContent='Waiting for camera permission…';
+  const video=el('feed');
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});
+    if(id!==session){stream.getTracks().forEach(t=>t.stop());return}
+    liveStream=stream;
+    stream.getVideoTracks()[0].onended=()=>{if(id===session)stopLive()};
+    video.srcObject=stream;
+    el('viewer').hidden=false;
+    await video.play();
+    if(id!==session)return;
+    const sample=document.createElement('canvas');
+    sample.width=32;sample.height=24;
+    const ctx=sample.getContext('2d',{willReadFrequently:true});
+    let previous,stable=0;
+    el('liveNote').textContent='Center one item and hold steady.';
+    function check(){
+      if(id!==session)return;
+      if(video.readyState>=2 && video.videoWidth){
+        ctx.drawImage(video,0,0,32,24);
+        const frame=ctx.getImageData(0,0,32,24).data;
+        stable=difference(frame,previous)<9?stable+1:0;
+        previous=frame;
+        el('hold').value=stable;
+        if(stable>=7){
+          const snap=document.createElement('canvas');
+          const scale=Math.min(1,1000/Math.max(video.videoWidth,video.videoHeight));
+          snap.width=Math.round(scale*video.videoWidth);
+          snap.height=Math.round(scale*video.videoHeight);
+          snap.getContext('2d').drawImage(video,0,0,snap.width,snap.height);
+          snap.toBlob(blob=>{
+            if(id!==session)return;
+            stopLive();
+            if(blob)search(blob);
+            else el('liveNote').textContent='Capture failed. Try again.';
+          },'image/jpeg',0.9);
+          return;
+        }
+      }
+      tick=setTimeout(check,200);
+    }
+    tick=setTimeout(check,450);
+  }catch{
+    if(id!==session)return;
+    stopLive();
+    el('liveNote').textContent='Camera unavailable. Allow camera access or choose a photo.';
+  }
+}
+el('live').onclick=()=>{if(el('live').textContent==='Stop camera')stopLive();else startLive()};
+if(!window.isSecureContext||!window.navigator?.mediaDevices?.getUserMedia){
+  el('live').hidden=true;
+  el('liveHelp').textContent='Live camera needs trusted HTTPS. Use Take photo or Choose photo here.';
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopInputs()});
+window.addEventListener?.('pagehide',stopInputs);
+
+displayHistory();
+update();
+</script></body></html>
