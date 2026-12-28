@@ -8,6 +8,14 @@ import {pathToFileURL} from 'node:url';
 
 
 const html=readFileSync(new URL('Rezilla.html',import.meta.url),'utf8');
+export function normalizeAccessPath(value){
+  if(typeof value!=='string')return null;
+  if(/^[a-zA-Z0-9_-]{32,}$/.test(value))return value;
+  if(!/^[A-Za-z0-9+/]+={0,2}$/.test(value))return null;
+  const bytes=Buffer.from(value,'base64');
+  if(bytes.length<24||bytes.toString('base64').replace(/=+$/,'')!==value.replace(/=+$/,''))return null;
+  return bytes.toString('base64url');
+}
 const cleanURL=(value,domain)=>{
   try {
     const u=new URL(value);
@@ -211,14 +219,14 @@ export function app(env=process.env,request=fetch,prefix='',vision=async()=>null
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const phone=process.argv.includes('--phone');
   const hosted=process.env.REZILLA_HOSTED==='1';
-  const access=process.env.REZILLA_ACCESS_PATH;
+  const access=hosted?normalizeAccessPath(process.env.REZILLA_ACCESS_PATH):'';
   const phonePath=process.env.REZILLA_PHONE_PATH;
-  if(hosted && !/^[a-zA-Z0-9_-]{32,}$/.test(access||''))throw Error('Set a private REZILLA_ACCESS_PATH for hosted testing.');
+  if(hosted && !access)throw Error('Set a valid 32-byte REZILLA_ACCESS_PATH for hosted testing.');
   if(phonePath && (!phone || !/^[a-zA-Z0-9_-]{32,}$/.test(phonePath)))throw Error('REZILLA_PHONE_PATH must be a private 32-character path used with --phone.');
   const prefix=hosted?'/'+access:phone?'/'+(phonePath||randomBytes(18).toString('hex')):'';
   const port=hosted?Number(process.env.PORT||8787):8787;
   app(process.env,fetch,prefix).listen(port,hosted||phone?'0.0.0.0':'127.0.0.1',()=>{
-    console.log(hosted?'Hosted Rezilla listening on port '+port:'http://127.0.0.1:'+port+prefix+'/');
+    console.log(hosted?'Hosted Rezilla listening on port '+port+' at /'+access+'/':'http://127.0.0.1:'+port+prefix+'/');
     if(phone) for(const net of Object.values(networkInterfaces()).flat())
       if(net.family==='IPv4'&&!net.internal) console.log('http://'+net.address+':'+port+prefix+'/');
   });

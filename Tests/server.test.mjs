@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {app} from '../server.mjs';
+import {app,normalizeAccessPath} from '../server.mjs';
 import {once} from 'node:events';
+
+test('Render base64 access secrets normalize into a valid URL path',()=>{
+  const generated=Buffer.alloc(32,7).toString('base64');
+  const normalized=normalizeAccessPath(generated);
+  assert.match(normalized,/^[A-Za-z0-9_-]{32,}$/);
+  assert.equal(normalizeAccessPath('a'.repeat(32)),'a'.repeat(32));
+  assert.equal(normalizeAccessPath('short'),null);
+});
 
 test('visual and keyword searches use server-only credentials and filter comparables',async t=>{
   const calls=[];
