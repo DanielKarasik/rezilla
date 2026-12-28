@@ -365,7 +365,8 @@ extension Market {
     static func fastAPIEndpoint(for endpoint: URL) -> URL? {
         guard var parts=URLComponents(url:endpoint,resolvingAgainstBaseURL:false) else{return nil}
         let localFastAPI=(endpoint.scheme == "http" && (endpoint.port == 8788 || endpoint.port == 8790))
-        guard localFastAPI || endpoint.scheme == "https" else{return nil}
+        let hostedFastAPI=(endpoint.scheme == "https" && endpoint.host == "rezilla-api.onrender.com")
+        guard localFastAPI || hostedFastAPI else{return nil}
         if localFastAPI { parts.port=8790 }
         parts.path="/";parts.query=nil;parts.fragment=nil
         return parts.url

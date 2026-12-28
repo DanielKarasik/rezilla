@@ -247,7 +247,7 @@ struct Scanner: View {
     @ObservedObject private var requests = ScanRequests.shared
     @AppStorage("voiceCapture") private var voiceCapture = false
     private let glasses = Glasses.shared
-    @AppStorage("serverURL") private var serverURL = ""
+    @AppStorage("serverURL") private var serverURL = "https://rezilla-api.onrender.com"
     @State private var apiAccessKey = RezillaAccessKey.load()
     @State private var settings = false
     @State private var busy = false
@@ -850,6 +850,9 @@ struct Scanner: View {
                 Section("Rezilla server") {
                     SecureField("Server URL", text: $serverURL)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    Button("Use hosted Rezilla beta") {
+                        serverURL = "https://rezilla-api.onrender.com"
+                    }
                     SecureField("Beta access key", text: $apiAccessKey)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                     Button("Save beta access key") {
@@ -878,7 +881,7 @@ struct Scanner: View {
                 }
                 Section("Glasses") {
                     Toggle("Enable Siri scans", isOn: $voiceCapture)
-                    Text("Say “Scan a deal with Rezilla” and give the price. Each request captures one glasses photo and sends it to eBay. Connect your glasses and set your Rezilla server link first.")
+                    Text("Say “Scan a deal with Rezilla” and give the price. Each request captures one glasses photo and sends it to eBay. Connect your glasses and add the beta access key in Settings.")
                         .font(.footnote)
                     #if DEBUG
                     Button("Simulate Ray-Ban camera") {
