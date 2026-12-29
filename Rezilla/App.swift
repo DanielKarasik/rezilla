@@ -179,6 +179,7 @@ private func visualLabels(in image: UIImage) -> [(String,Double)] {
     }
 }
 
+#if REZILLA_WEARABLES
 struct ScanDealIntent: AppIntent {
     static var title: LocalizedStringResource = "Scan a deal"
     static var description = IntentDescription("Capture one photo from your glasses and send it to eBay for a resale estimate.")
@@ -209,12 +210,14 @@ struct DealShortcuts: AppShortcutsProvider {
         ], shortTitle: "Scan a deal", systemImageName: "viewfinder")
     }
 }
+#endif
 
 @main
 struct RezillaApp: App {
     var body: some Scene {
         WindowGroup {
             Scanner().onAppear {
+                #if REZILLA_WEARABLES
                 #if DEBUG
                 guard ProcessInfo.processInfo.arguments.contains("--mock-capture") else { return }
                 NSLog("REZILLA_TEST_LAUNCH")
@@ -236,6 +239,7 @@ struct RezillaApp: App {
                     }
                 }
                 #endif
+                #endif
             }
         }
     }
@@ -246,9 +250,13 @@ struct Scanner: View {
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var requests = ScanRequests.shared
     @AppStorage("voiceCapture") private var voiceCapture = false
+    #if REZILLA_WEARABLES
     private let glasses = Glasses.shared
+    #endif
     @AppStorage("serverURL") private var serverURL = "https://rezilla-api.onrender.com"
+    #if DEBUG || REZILLA_WEARABLES
     @State private var apiAccessKey = RezillaAccessKey.load()
+    #endif
     @State private var settings = false
     @State private var busy = false
     @State private var notice = ""
@@ -299,8 +307,10 @@ struct Scanner: View {
         #if DEBUG
         if let override=ProcessInfo.processInfo.environment["REZILLA_SERVER_URL"],
            Market.searchEndpoint(override) != nil { return override }
-        #endif
         return serverURL
+        #else
+        return "https://rezilla-api.onrender.com"
+        #endif
     }
     private let mint = Color(red: 0.48, green: 0.98, blue: 0.73)
 
@@ -346,6 +356,18 @@ struct Scanner: View {
     private var fastLowConfidence: Bool {
         selectedFastCondition?.low_confidence ?? fastDecision?.low_confidence ?? false
     }
+    private var soldLookupFailureNote: String? {
+        guard let outcome = fastDecision?.sold_lookup_outcome else { return nil }
+        let label: String
+        switch outcome {
+        case "rate_limited": label = "rate limited"
+        case "timeout": label = "timed out"
+        case "unavailable": label = "temporarily unavailable"
+        case "invalid_response": label = "returned invalid data"
+        default: return nil
+        }
+        return "Sold comps \(label); using active eBay asks."
+    }
     private var fastPricingBasis: String {
         selectedFastCondition?.pricing_basis ?? fastDecision?.pricing_basis ?? "active_asking"
     }
@@ -358,13 +380,17 @@ struct Scanner: View {
         let identityNote = fast.identity_level == "category" ? "Category estimate · " : fast.identity_level == "visual" ? "Visual estimate · " : ""
         guard fastCompCount > 0 else {
             let candidates=fast.listings?.count ?? 0
+            if let soldLookupFailureNote {
+                return "\(soldLookupFailureNote) No \(itemCondition.lowercased()) active comps; no verdict."
+            }
             return "No \(itemCondition.lowercased()) comps for pricing. \(candidates) eBay candidates returned; none used."
         }
         let source=fastPricingBasis == "sold" ? "sold comp" : "active eBay listing"
         let sample=fastCompCount == 1 ? source : source + "s"
         let confidence=(fastLowConfidence || fastCompCount < 3) ? " · low confidence" : ""
         let gateNote=fastGateSkipped ? " · active margin gate" : ""
-        return identityNote + "\(fastCompCount) matching \(sample)\(gateNote)\(confidence)"
+        let fallbackNote = fastPricingBasis == "sold" ? "" : soldLookupFailureNote.map { " · \($0)" } ?? ""
+        return identityNote + "\(fastCompCount) matching \(sample)\(gateNote)\(confidence)\(fallbackNote)"
     }
     private var fastP25: Double? {
         selectedFastCondition != nil ? selectedFastCondition?.p25 : fastDecision?.p25
@@ -456,21 +482,25 @@ struct Scanner: View {
                                 .font(.headline).frame(maxWidth: .infinity).padding(.vertical, 9)
                         }.buttonStyle(.borderedProminent).foregroundStyle(.black)
                     }
+                    #if REZILLA_WEARABLES
                     Button { lookup(fromGlasses: true) } label: {
                         Label("Scan with Ray-Ban Meta", systemImage: "viewfinder")
                             .font(.headline).frame(maxWidth: .infinity).padding(.vertical, 9)
                     }.buttonStyle(.bordered)
+                    #endif
                     HStack {
                         PhotosPicker(selection: $picture, matching: .images) {
                             Label("Use photo", systemImage: "photo")
                         }
                         Spacer()
+                        #if REZILLA_WEARABLES
                         Button("Connect glasses") {
                             run {
                                 try await glasses.connect()
                                 notice = "Finish any prompts in Meta AI, then tap Scan."
                             }
                         }
+                        #endif
                     }.buttonStyle(.borderless)
                     HStack {
                         TextField("Brand and model", text: $query).onSubmit { lookup() }
@@ -606,6 +636,7 @@ struct Scanner: View {
                 guard !Task.isCancelled else { return }
                 saveCurrentScan()
             }
+            #if REZILLA_WEARABLES
             .onChange(of: requests.pending?.id, initial: true) { _, _ in processRequest() }
             .onChange(of: scenePhase) { _, _ in processRequest() }
             .onOpenURL { url in
@@ -614,6 +645,7 @@ struct Scanner: View {
                     catch { notice = error.localizedDescription }
                 }
             }
+            #endif
             .onAppear {
                 #if DEBUG
                 #if targetEnvironment(simulator)
@@ -628,6 +660,7 @@ struct Scanner: View {
                     cost = "100"
                     return
                 }
+                #if REZILLA_WEARABLES
                 guard ProcessInfo.processInfo.arguments.contains("--mock-live"), !mockLiveStarted else { return }
                 mockLiveStarted = true
                 let autoScan = ProcessInfo.processInfo.arguments.contains("--mock-auto-scan")
@@ -645,6 +678,7 @@ struct Scanner: View {
                         notice = error.localizedDescription
                     }
                 }
+                #endif
                 #endif
             }
         }.preferredColorScheme(.dark).tint(mint)
@@ -848,19 +882,33 @@ struct Scanner: View {
         NavigationStack {
             Form {
                 Section("Rezilla server") {
+                    #if DEBUG
                     SecureField("Server URL", text: $serverURL)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                     Button("Use hosted Rezilla beta") {
                         serverURL = "https://rezilla-api.onrender.com"
                     }
+                    #endif
+                    #if DEBUG || REZILLA_WEARABLES
                     SecureField("Beta access key", text: $apiAccessKey)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                     Button("Save beta access key") {
-                        RezillaAccessKey.save(apiAccessKey.trimmingCharacters(in: .whitespacesAndNewlines))
-                        notice = apiAccessKey.isEmpty ? "Beta access key cleared." : "Beta access key saved securely."
+                        let key = apiAccessKey.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let status = RezillaAccessKey.save(key)
+                        if status == errSecSuccess {
+                            apiAccessKey = key
+                            notice = key.isEmpty ? "Beta access key cleared." : "Beta access key saved securely."
+                        } else {
+                            notice = "Could not save the beta access key (Keychain error \(status))."
+                        }
                     }
                     Text("Enter the separate Rezilla beta access key from the app operator. Never enter eBay or SoldComps credentials here.")
                         .font(.footnote)
+                    #else
+                    LabeledContent("API", value: "Rezilla hosted service")
+                    Text("Scans use Rezilla’s hosted service. Server settings and beta credentials aren’t available in this build.")
+                        .font(.footnote)
+                    #endif
                     #if DEBUG
                     #if targetEnvironment(simulator)
                     if serverURL.hasPrefix("http://127.0.0.1:8787") {
@@ -874,11 +922,13 @@ struct Scanner: View {
                     Text("For a phone demo, use the private phone.mjs link on the same Wi-Fi. This Debug build uses the iPhone camera; Meta glasses need a fully provisioned build.")
                         .font(.footnote)
                     #endif
-                    #else
-                    Text("Use your Rezilla HTTPS link. The server handles recognition and eBay access.")
+                    #endif
+                    #if REZILLA_WEARABLES && !DEBUG
+                    Text("Wearable invited-testing build. Use only the beta access key supplied by the Rezilla operator.")
                         .font(.footnote)
                     #endif
                 }
+                #if REZILLA_WEARABLES
                 Section("Glasses") {
                     Toggle("Enable Siri scans", isOn: $voiceCapture)
                     Text("Say “Scan a deal with Rezilla” and give the price. Each request captures one glasses photo and sends it to eBay. Connect your glasses and add the beta access key in Settings.")
@@ -937,6 +987,7 @@ struct Scanner: View {
                     }
                     #endif
                 }
+                #endif
                 Section("Deal assumptions") {
                     field("Selling fees (%)", $fees)
                     field("Shipping & other ($)", $extras)
@@ -944,9 +995,11 @@ struct Scanner: View {
                 }
             }.navigationTitle("Settings").toolbar { Button("Done") { settings = false } }
                 .onDisappear {
+                    #if REZILLA_WEARABLES
                     glasses.stopPreview()
                     streamFrame = nil
                     streamPreviewActive = false
+                    #endif
                 }
         }
     }
@@ -964,6 +1017,7 @@ struct Scanner: View {
         conditionUnavailableDescription = ""
         let description = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !description.isEmpty else { return }
+        #if DEBUG || REZILLA_WEARABLES
         guard let endpoint = Market.conditionEndpoint(effectiveServerURL) else {
             conditionUnavailableDescription = description
             return
@@ -979,6 +1033,10 @@ struct Scanner: View {
             conditionAssessment = assessment
             assessedDescription = description
         }
+        #else
+        // Public phone builds keep defect notes on device and use the local reserve rules.
+        conditionUnavailableDescription = description
+        #endif
     }
 
     private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -1013,6 +1071,7 @@ struct Scanner: View {
         }
     }
 
+    #if REZILLA_WEARABLES
     private func processRequest() {
         guard scenePhase == .active, let request = requests.pending else { return }
         requests.pending = nil
@@ -1025,6 +1084,7 @@ struct Scanner: View {
         cost = request.cost
         lookup(fromGlasses: true)
     }
+    #endif
 
     private func loadSampleDeal() {
         recentSales = ""
@@ -1065,7 +1125,11 @@ struct Scanner: View {
                 if let capturedImage {
                     image = capturedImage
                 } else if fromGlasses {
+                    #if REZILLA_WEARABLES
                     image = UIImage(data: try await glasses.snapshot())
+                    #else
+                    throw Issue("Glasses scanning is not included in this version.")
+                    #endif
                 } else if let data = try await item?.loadTransferable(type: Data.self) {
                     image = UIImage(data: data)
                 } else {

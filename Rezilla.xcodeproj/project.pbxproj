@@ -16,6 +16,13 @@
 		A0000000000000000000002A /* MWDATMockDevice in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000020 /* MWDATMockDevice */; };
 		A0000000000000000000002B /* Rezilla/MockCamera.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000E /* Rezilla/MockCamera.mp4 */; };
 		A0000000000000000000002C /* Rezilla/MockItem.png in Resources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000F /* Rezilla/MockItem.png */; };
+		A00000000000000000000050 /* Rezilla/App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000A /* Rezilla/App.swift */; };
+		A00000000000000000000051 /* Rezilla/Market.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000C /* Rezilla/Market.swift */; };
+		A00000000000000000000052 /* Rezilla/FastEstimate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000018 /* Rezilla/FastEstimate.swift */; };
+		A00000000000000000000060 /* Rezilla/AccessKeyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000061 /* Rezilla/AccessKeyStore.swift */; };
+		A00000000000000000000062 /* Rezilla/TransportPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000063 /* Rezilla/TransportPolicy.swift */; };
+		A00000000000000000000064 /* Rezilla/AccessKeyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000061 /* Rezilla/AccessKeyStore.swift */; };
+		A00000000000000000000065 /* Rezilla/TransportPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000063 /* Rezilla/TransportPolicy.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -27,6 +34,10 @@
 		A0000000000000000000000D /* Rezilla/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Rezilla/Info.plist; sourceTree = "<group>"; };
 		A0000000000000000000000E /* Rezilla/MockCamera.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Rezilla/MockCamera.mp4; sourceTree = "<group>"; };
 		A0000000000000000000000F /* Rezilla/MockItem.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Rezilla/MockItem.png; sourceTree = "<group>"; };
+		A00000000000000000000053 /* RezillaPhone.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = RezillaPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000054 /* Rezilla/PhoneInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Rezilla/PhoneInfo.plist; sourceTree = "<group>"; };
+		A00000000000000000000061 /* Rezilla/AccessKeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rezilla/AccessKeyStore.swift; sourceTree = "<group>"; };
+		A00000000000000000000063 /* Rezilla/TransportPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rezilla/TransportPolicy.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -40,6 +51,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A00000000000000000000055 /* RezillaPhone Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -50,9 +68,12 @@
 				A0000000000000000000000B /* Rezilla/Glasses.swift */,
 				A0000000000000000000000C /* Rezilla/Market.swift */,
 				A00000000000000000000018 /* Rezilla/FastEstimate.swift */,
+				A00000000000000000000061 /* Rezilla/AccessKeyStore.swift */,
+				A00000000000000000000063 /* Rezilla/TransportPolicy.swift */,
 				A0000000000000000000000D /* Rezilla/Info.plist */,
 				A0000000000000000000000E /* Rezilla/MockCamera.mp4 */,
 				A0000000000000000000000F /* Rezilla/MockItem.png */,
+				A00000000000000000000054 /* Rezilla/PhoneInfo.plist */,
 				A00000000000000000000005 /* Products */,
 			);
 			name = Rezilla;
@@ -62,6 +83,7 @@
 			isa = PBXGroup;
 			children = (
 				A00000000000000000000006 /* Rezilla.app */,
+				A00000000000000000000053 /* RezillaPhone.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -91,6 +113,25 @@
 			productReference = A00000000000000000000006 /* Rezilla.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A00000000000000000000058 /* RezillaPhone */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0000000000000000000005B /* Build configuration list for PBXNativeTarget "RezillaPhone" */;
+			buildPhases = (
+				A00000000000000000000057 /* RezillaPhone Sources */,
+				A00000000000000000000055 /* RezillaPhone Frameworks */,
+				A00000000000000000000056 /* RezillaPhone Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RezillaPhone;
+			packageProductDependencies = (
+			);
+			productName = RezillaPhone;
+			productReference = A00000000000000000000053 /* RezillaPhone.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -115,6 +156,7 @@
 			projectRoot = "";
 			targets = (
 				A00000000000000000000002 /* Rezilla */,
+				A00000000000000000000058 /* RezillaPhone */,
 			);
 		};
 /* End PBXProject section */
@@ -129,6 +171,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A00000000000000000000056 /* RezillaPhone Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -140,6 +189,20 @@
 				A00000000000000000000015 /* Rezilla/Glasses.swift in Sources */,
 				A00000000000000000000016 /* Rezilla/Market.swift in Sources */,
 				A00000000000000000000017 /* Rezilla/FastEstimate.swift in Sources */,
+				A00000000000000000000060 /* Rezilla/AccessKeyStore.swift in Sources */,
+				A00000000000000000000062 /* Rezilla/TransportPolicy.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000000057 /* RezillaPhone Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000000050 /* Rezilla/App.swift in Sources */,
+				A00000000000000000000051 /* Rezilla/Market.swift in Sources */,
+				A00000000000000000000052 /* Rezilla/FastEstimate.swift in Sources */,
+				A00000000000000000000064 /* Rezilla/AccessKeyStore.swift in Sources */,
+				A00000000000000000000065 /* Rezilla/TransportPolicy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -161,8 +224,9 @@
 					"@executable_path/Frameworks",
 				);
 				META_APP_ID = 0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.danielkarasik.rezilla;
+				PRODUCT_BUNDLE_IDENTIFIER = com.danielkarasik.rezilla.wearables;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG REZILLA_WEARABLES";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -183,9 +247,46 @@
 					"@executable_path/Frameworks",
 				);
 				META_APP_ID = 0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.danielkarasik.rezilla;
+				PRODUCT_BUNDLE_IDENTIFIER = com.danielkarasik.rezilla.wearables;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = REZILLA_WEARABLES;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A00000000000000000000059 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
+				DEVELOPMENT_TEAM = KAA39766KX;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Rezilla/PhoneInfo.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.danielkarasik.rezilla;
+				PRODUCT_NAME = RezillaPhone;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A0000000000000000000005A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = KAA39766KX;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Rezilla/PhoneInfo.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.danielkarasik.rezilla;
+				PRODUCT_NAME = RezillaPhone;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -221,6 +322,15 @@
 			buildConfigurations = (
 				A0000000000000000000003C /* Debug */,
 				A0000000000000000000003D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A0000000000000000000005B /* Build configuration list for PBXNativeTarget "RezillaPhone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000059 /* Debug */,
+				A0000000000000000000005A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -3,38 +3,13 @@ import UIKit
 import CryptoKit
 import Security
 
-enum RezillaAccessKey {
-    private static let account = "beta-api-access-key"
-    private static var service: String { Bundle.main.bundleIdentifier ?? "Rezilla" }
-
-    static func load() -> String {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                    kSecAttrService as String: service,
-                                    kSecAttrAccount as String: account,
-                                    kSecReturnData as String: true,
-                                    kSecMatchLimit as String: kSecMatchLimitOne]
-        var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data else { return "" }
-        return String(data: data, encoding: .utf8) ?? ""
-    }
-
-    static func save(_ value: String) {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                    kSecAttrService as String: service,
-                                    kSecAttrAccount as String: account]
-        if value.isEmpty {
-            SecItemDelete(query as CFDictionary)
-            return
-        }
-        let data = Data(value.utf8)
-        let update = [kSecValueData as String: data]
-        if SecItemUpdate(query as CFDictionary, update as CFDictionary) == errSecItemNotFound {
-            var add = query
-            add[kSecValueData as String] = data
-            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-            SecItemAdd(add as CFDictionary, nil)
-        }
+private final class RezillaRedirectGuard: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        // Scan credentials must never follow an origin change.
+        completionHandler(RezillaTransportPolicy.shouldFollowRedirect(from: response.url, to: request.url) ? request : nil)
     }
 }
 
@@ -351,12 +326,27 @@ extension Market {
         let payload:[String:Any]=["image_base64":photo?.base64EncodedString() as Any? ?? NSNull(),"retry_image_base64":retryPhoto?.base64EncodedString() as Any? ?? NSNull(),"search_query":searchQuery as Any? ?? NSNull(),"barcodes":gtin.map{[$0]} ?? [],"ocr":ocr.prefix(20).map(\.json),"visual_labels":labels,"condition":condition.lowercased(),"condition_reserve":Double(conditionReserveCents)/100,"purchase_price":purchaseCents.map{Double($0)/100} as Any? ?? NSNull(),"platform_fee_pct":(Double(fees) ?? 15)/100,"fixed_fee":0.4,"est_shipping":Double(shipping) ?? 8,"target_roi_pct":0,"target_profit_usd":Double(cents(targetProfit) ?? 2000)/100]
         var request=URLRequest(url:url,timeoutInterval:endpoint.scheme == "https" ? 90 : 3.5)
         request.httpMethod="POST";request.setValue("application/json",forHTTPHeaderField:"Content-Type")
-        let accessKey=RezillaAccessKey.load()
-        if !accessKey.isEmpty { request.setValue(accessKey,forHTTPHeaderField:"X-Rezilla-Access-Key") }
+        if let accessKey=hostedAccessKey(for:endpoint) { request.setValue(accessKey,forHTTPHeaderField:"X-Rezilla-Access-Key") }
         request.httpBody=try JSONSerialization.data(withJSONObject:payload)
-        let (data,response)=try await URLSession.shared.data(for:request)
-        guard let status=(response as? HTTPURLResponse)?.statusCode,status==200 else { throw Issue("eBay scan failed. Check the connection and try again.") }
-        return try JSONDecoder().decode(FastScanEnvelope.self,from:data).result
+        let redirectGuard=RezillaRedirectGuard()
+        let session=URLSession(configuration:.ephemeral,delegate:redirectGuard,delegateQueue:nil)
+        defer { session.finishTasksAndInvalidate() }
+        let (data,response): (Data,URLResponse)
+        do { (data,response)=try await session.data(for:request) }
+        catch { throw Issue("Could not reach Rezilla. Check your connection and retry the scan.") }
+        guard let status=(response as? HTTPURLResponse)?.statusCode else { throw Issue("Rezilla returned an invalid response.") }
+        guard status == 200 else {
+            #if DEBUG || REZILLA_WEARABLES
+            let betaKeyUIAvailable = true
+            #else
+            let betaKeyUIAvailable = false
+            #endif
+            throw Issue(RezillaTransportPolicy.scanError(status: status, betaKeyUIAvailable: betaKeyUIAvailable))
+        }
+        guard let result = try? JSONDecoder().decode(FastScanEnvelope.self, from: data) else {
+            throw Issue("Rezilla returned an invalid response. Try again.")
+        }
+        return result.result
     }
 
     private enum SHA256 {
@@ -365,11 +355,21 @@ extension Market {
     static func fastAPIEndpoint(for endpoint: URL) -> URL? {
         guard var parts=URLComponents(url:endpoint,resolvingAgainstBaseURL:false) else{return nil}
         let localFastAPI=(endpoint.scheme == "http" && (endpoint.port == 8788 || endpoint.port == 8790))
-        let hostedFastAPI=(endpoint.scheme == "https" && endpoint.host == "rezilla-api.onrender.com")
+        let hostedFastAPI=RezillaTransportPolicy.acceptsHostedEndpoint(endpoint)
         guard localFastAPI || hostedFastAPI else{return nil}
         if localFastAPI { parts.port=8790 }
         parts.path="/";parts.query=nil;parts.fragment=nil
         return parts.url
+    }
+
+    static func hostedAccessKey(for endpoint: URL) -> String? {
+        #if DEBUG || REZILLA_WEARABLES
+        guard RezillaTransportPolicy.acceptsHostedEndpoint(endpoint) else { return nil }
+        let key=RezillaAccessKey.load()
+        return key.isEmpty ? nil : key
+        #else
+        return nil
+        #endif
     }
 
     static func scanV2(photo: Data?, query: String, gtin: String?, purchaseCents: Int?, condition: String, endpoint: URL) async throws -> ServerResult {
@@ -378,11 +378,12 @@ extension Market {
         parts.path = "/api/v2/scan/ws"
         guard let url=parts.url else { throw Issue("Invalid FastAPI address.") }
         var request=URLRequest(url:url)
-        let accessKey=RezillaAccessKey.load()
-        if !accessKey.isEmpty { request.setValue(accessKey,forHTTPHeaderField:"X-Rezilla-Access-Key") }
-        let socket=URLSession.shared.webSocketTask(with:request);socket.resume()
+        if let accessKey=hostedAccessKey(for:endpoint) { request.setValue(accessKey,forHTTPHeaderField:"X-Rezilla-Access-Key") }
+        let redirectGuard=RezillaRedirectGuard()
+        let session=URLSession(configuration:.ephemeral,delegate:redirectGuard,delegateQueue:nil)
+        let socket=session.webSocketTask(with:request);socket.resume()
         let scanID=UUID().uuidString.replacingOccurrences(of:"-",with:"").lowercased()
-        defer { socket.cancel(with:.normalClosure,reason:nil) }
+        defer { socket.cancel(with:.normalClosure,reason:nil);session.finishTasksAndInvalidate() }
         let start:[String:Any] = ["v":2,"type":"start","scan_id":scanID,"market":"EBAY_US","currency":"USD","gtin":gtin as Any? ?? NSNull(),"ocr":query.isEmpty ? [] : [["text":query,"confidence":0.9]],"condition":condition.lowercased().replacingOccurrences(of:" ",with:"_"),"purchase_cents":purchaseCents as Any? ?? NSNull(),"reserve_cents":0,"allow_cloud_vision":true,"capture_ms":0]
         try await socket.send(.string(String(data:try JSONSerialization.data(withJSONObject:start),encoding:.utf8)!))
         var listings=[Listing](),name:String?,identitySource:String?

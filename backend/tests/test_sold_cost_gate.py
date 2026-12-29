@@ -252,8 +252,9 @@ async def test_cached_unrelated_sale_is_filtered_before_it_can_be_priced():
     assert result['valuation_source'] == 'active_fallback'
 
 
-def test_fastapi_beta_key_protects_api_routes_but_not_health():
+def test_fastapi_beta_key_protects_native_scan_and_hides_legacy_api_but_not_health():
     from app import main
+    from fastapi.websockets import WebSocketDisconnect
     app = main.app
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(main.cfg, 'api_auth_required', True)
@@ -262,9 +263,63 @@ def test_fastapi_beta_key_protects_api_routes_but_not_health():
             health = client.get('/health')
             denied = client.get('/api/v1/buy-pile')
             allowed = client.get('/api/v1/buy-pile', headers={'X-Rezilla-Access-Key': 'beta-test-key'})
+            no_key_scan = client.post('/api/v1/scan', json={})
+            wrong_key_scan = client.post('/api/v1/scan', json={}, headers={'X-Rezilla-Access-Key': 'wrong-key'})
+            legacy = client.post('/api/v1/scan/legacy', json={}, headers={'X-Rezilla-Access-Key': 'beta-test-key'})
+            multipart_legacy = client.post('/api/v1/scan/legacy/multipart', headers={'X-Rezilla-Access-Key': 'beta-test-key'})
+            with pytest.raises(WebSocketDisconnect):
+                with client.websocket_connect('/api/v1/scan/ws', headers={'X-Rezilla-Access-Key': 'beta-test-key'}):
+                    pass
+            with pytest.raises(WebSocketDisconnect):
+                with client.websocket_connect('/api/v2/scan/ws', headers={'X-Rezilla-Access-Key': 'beta-test-key'}):
+                    pass
     assert health.status_code == 200
-    assert denied.status_code == 401
-    assert allowed.status_code == 200
+    assert denied.status_code == 404
+    assert allowed.status_code == 404
+    assert legacy.status_code == 404
+    assert multipart_legacy.status_code == 404
+    assert no_key_scan.status_code == 401
+    assert wrong_key_scan.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_beta_key_rejects_non_ascii_without_raising():
+    from app import main
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(main.cfg, 'api_auth_required', True)
+        patch.setattr(main.cfg, 'api_access_key', 'beta-test-key')
+        assert await main._check_api_access('clé', count_scan=False) == (401, 'This beta API requires an access key.')
+
+
+def test_ready_fails_closed_when_auth_or_ebay_is_missing():
+    from app import main
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(main.cfg, 'api_auth_required', True)
+        patch.setattr(main.cfg, 'api_access_key', '')
+        patch.setattr(main, 'ebay_search', object())
+        with TestClient(main.app) as client:
+            missing_key = client.get('/ready')
+            patch.setattr(main.cfg, 'api_access_key', 'beta-test-key')
+            patch.setattr(main, 'ebay_search', None)
+            missing_ebay = client.get('/ready')
+    assert missing_key.status_code == 503
+    assert missing_key.json()['detail'] == 'API access key is not configured.'
+    assert missing_ebay.status_code == 503
+    assert missing_ebay.json()['detail'] == 'Live eBay Browse credentials are not configured.'
+
+
+@pytest.mark.asyncio
+async def test_legacy_live_comps_never_calls_sold_provider_when_disabled():
+    from app.services.comps import LiveComps
+
+    class ActiveOnlyEbay:
+        async def active(self, query):
+            return []
+
+    result = await LiveComps(ActiveOnlyEbay(), None).get_comps('confirmed item')
+    assert result.active == []
+    assert result.sold == []
+    assert result.source == 'ebay_active'
 
 
 @pytest.mark.asyncio
@@ -278,7 +333,8 @@ async def test_beta_scan_budget_is_atomic_and_fails_closed_at_limit():
         main._minute_scans.clear()
         main._daily_scans = 0
         main._usage_day = datetime.now(timezone.utc).date()
-        first = await main._check_api_access('beta-test-key', count_scan=True)
-        second = await main._check_api_access('beta-test-key', count_scan=True)
-    assert first is None
-    assert second == (429, 'Beta scan limit reached. Try again later.')
+        outcomes = await asyncio.gather(*(
+            main._check_api_access('beta-test-key', count_scan=True) for _ in range(12)
+        ))
+    assert outcomes.count(None) == 1
+    assert outcomes.count((429, 'Beta scan limit reached. Try again later.')) == 11

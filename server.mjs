@@ -226,7 +226,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const prefix=hosted?'/'+access:phone?'/'+(phonePath||randomBytes(18).toString('hex')):'';
   const port=hosted?Number(process.env.PORT||8787):8787;
   app(process.env,fetch,prefix).listen(port,hosted||phone?'0.0.0.0':'127.0.0.1',()=>{
-    console.log(hosted?'Hosted Rezilla listening on port '+port+' at /'+access+'/':'http://127.0.0.1:'+port+prefix+'/');
+    console.log(hosted?'Hosted Rezilla listening on port '+port:'http://127.0.0.1:'+port+prefix+'/');
     if(phone) for(const net of Object.values(networkInterfaces()).flat())
       if(net.family==='IPv4'&&!net.internal) console.log('http://'+net.address+':'+port+prefix+'/');
   });

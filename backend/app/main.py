@@ -26,8 +26,12 @@ sold_http=httpx.AsyncClient(timeout=httpx.Timeout(.9,connect=.3),limits=httpx.Li
 cache=TTLCache(cfg.cache_ttl_seconds,cfg.redis_url)
 vision=MockVision()
 vision_fallback=NoOpVisionFallback()
-if cfg.comps_provider=='live' and cfg.sold_comps_url and cfg.ebay_client_id and cfg.ebay_client_secret:
-    provider=LiveComps(EbayBrowse(http,cfg.ebay_client_id,cfg.ebay_client_secret),SoldCompsHTTP(http,cfg.sold_comps_url,cfg.sold_comps_api_key))
+if cfg.comps_provider=='live' and cfg.ebay_client_id and cfg.ebay_client_secret:
+    # Legacy endpoints may use active listings, but paid sold comps are only
+    # reachable when the explicit feature flag and key are both configured.
+    legacy_sold=(SoldCompsHTTP(http,cfg.sold_comps_url,cfg.sold_comps_api_key)
+                 if cfg.sold_comps_enabled and cfg.sold_comps_url and cfg.sold_comps_api_key else None)
+    provider=LiveComps(EbayBrowse(http,cfg.ebay_client_id,cfg.ebay_client_secret),legacy_sold)
 else: provider=MockComps()
 comps=CachedComps(provider,cache)
 ebay_search=EbayBrowse(http,cfg.ebay_client_id,cfg.ebay_client_secret) if cfg.ebay_client_id and cfg.ebay_client_secret else None
@@ -60,7 +64,7 @@ async def _check_api_access(presented: str | None, *, count_scan: bool):
     if cfg.api_auth_required:
         if not cfg.api_access_key:
             return 503, 'API access key is not configured.'
-        if not presented or not secrets.compare_digest(presented, cfg.api_access_key):
+        if not presented or not presented.isascii() or not secrets.compare_digest(presented, cfg.api_access_key):
             return 401, 'This beta API requires an access key.'
     if not count_scan:
         return None
@@ -83,6 +87,10 @@ async def _check_api_access(presented: str | None, *, count_scan: bool):
 async def protect_api(request: Request, call_next):
     path=request.url.path
     if path.startswith('/api/'):
+        # Hosted beta exposes the authenticated native HTTP scan only. Legacy
+        # routes and the global buy pile are not part of this beta contract.
+        if cfg.api_auth_required and path != '/api/v1/scan':
+            return JSONResponse(status_code=404,content={'detail':'Not found.'})
         error=await _check_api_access(request.headers.get('x-rezilla-access-key'),
                                       count_scan=request.method == 'POST' and path in _SCAN_PATHS)
         if error:
@@ -130,6 +138,8 @@ async def scan_multipart(request:Request):
 
 @app.websocket('/api/v1/scan/ws')
 async def scan_ws(ws:WebSocket):
+    if cfg.api_auth_required:
+        await ws.close(code=4404,reason='Not found.');return
     error=await _check_api_access(ws.headers.get('x-rezilla-access-key'),count_scan=True)
     if error:
         await ws.close(code=4401 if error[0] == 401 else 4429,reason=error[1]);return
@@ -145,6 +155,8 @@ async def scan_ws(ws:WebSocket):
 @app.websocket('/api/v2/scan/ws')
 async def scan_ws_v2(ws:WebSocket):
     """Small event-driven scan endpoint. v1 remains available for existing clients."""
+    if cfg.api_auth_required:
+        await ws.close(code=4404,reason='Not found.');return
     error=await _check_api_access(ws.headers.get('x-rezilla-access-key'),count_scan=True)
     if error:
         await ws.close(code=4401 if error[0] == 401 else 4429,reason=error[1]);return
@@ -250,5 +262,14 @@ async def get_buy_pile(): return await pile.list()
 
 @app.get('/health')
 async def health(): return {'ok':True,'vision':cfg.vision_provider,'comps':cfg.comps_provider,
+                            'ebay_configured':ebay_search is not None,
                             'sold_comps_configured':sold_provider is not None,
                             'active_gate_enabled':cfg.active_gate_enabled}
+
+@app.get('/ready')
+async def ready():
+    if cfg.api_auth_required and not cfg.api_access_key:
+        raise HTTPException(503,'API access key is not configured.')
+    if ebay_search is None:
+        raise HTTPException(503,'Live eBay Browse credentials are not configured.')
+    return {'ready':True}

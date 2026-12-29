@@ -277,8 +277,11 @@ class CachedComps:
         return result
 
 class LiveComps:
-    def __init__(self,ebay:EbayBrowse,sold:SoldCompsHTTP): self.ebay,self.sold=ebay,sold
+    def __init__(self,ebay:EbayBrowse,sold:SoldCompsHTTP|None): self.ebay,self.sold=ebay,sold
     async def get_comps(self,query):
         import asyncio
+        if self.sold is None:
+            active=await self.ebay.active(query)
+            return CompsResult(sold=[],active=active,source='ebay_active')
         active,sold=await asyncio.gather(self.ebay.active(query),self.sold.search(query))
         return CompsResult(sold=sold,active=active,source='live')
